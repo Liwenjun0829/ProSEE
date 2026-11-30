@@ -225,7 +225,7 @@ def main() -> None:
             raise FileNotFoundError(f"Missing NPZ frequency folder: {folder}")
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
-    for freq_index, name in enumerate(args.datasets):
+    for name in args.datasets:
         raw = raw_frequency_rows(args.input_root / name, tx_pose)
         numeric = raw[FEATURES + [TARGET]].apply(pd.to_numeric, errors="coerce")
         valid = np.isfinite(numeric.to_numpy(float)).all(axis=1)
@@ -234,8 +234,10 @@ def main() -> None:
         if len(data) < args.oof_folds * 2:
             raise ValueError(f"Too few finite rows for OOF prediction in {name}: {len(data)}")
 
-        # Use a distinct but deterministic seed for each carrier frequency.
-        seed = args.random_state + freq_index
+        # Match the original one-frequency-at-a-time workflow: every carrier
+        # frequency uses the same caller-supplied seed.  Offsetting by the
+        # loop index changes the XGBoost split and OOF residual classes.
+        seed = args.random_state
         local_args = argparse.Namespace(**vars(args))
         local_args.random_state = seed
         params, validation_rmse = choose_xgb(x, y, local_args)

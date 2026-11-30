@@ -1,0 +1,122 @@
+diff --git a/src/tree/hist/evaluate_splits.h b/src/tree/hist/evaluate_splits.h
+index de89dff..40e0e8d 100644
+--- a/src/tree/hist/evaluate_splits.h
++++ b/src/tree/hist/evaluate_splits.h
+@@ -6,6 +6,9 @@
+ 
+ #include <algorithm>  // for copy
+ #include <cstddef>    // for size_t
++#include <cstdint>    // for uint32_t
++#include <cstdio>     // for fprintf
++#include <cstdlib>    // for getenv
+ #include <limits>     // for numeric_limits
+ #include <memory>     // for shared_ptr
+ #include <numeric>    // for accumulate
+@@ -88,6 +91,7 @@ class HistEvaluator {
+   bool is_col_split_{false};
+   FeatureInteractionConstraintHost interaction_constraints_;
+   std::vector<NodeEntry> snode_;
++  std::uint32_t diagnostic_tree_round_{0};
+ 
+   // if sum of statistics for non-missing values in the node
+   // is equal to sum of statistics for all values:
+@@ -261,7 +265,7 @@ class HistEvaluator {
+   // a non-missing value for the particular feature fid.
+   template <int d_step>
+   GradStats EnumerateSplit(common::HistogramCuts const &cut, common::ConstGHistRow hist,
+-                           bst_feature_t fidx, bst_node_t nidx,
++                           bst_feature_t fidx, bst_node_t nidx, std::uint32_t tree_round,
+                            TreeEvaluator::SplitEvaluator<TrainParam> const &evaluator,
+                            SplitEntry *p_best) const {
+     static_assert(d_step == +1 || d_step == -1, "Invalid step.");
+@@ -309,6 +313,18 @@ class HistEvaluator {
+                                                          GradStats{right_sum}) -
+                                  parent.root_gain);
+           split_pt = cut_val[i];  // not used for partition based
++          if (std::getenv("XGB_SPLIT_DIAG")) {
++            auto tag = std::getenv("XGB_SPLIT_DIAG_TAG");
++            std::fprintf(stderr,
++                         "XGB_SPLIT_DIAG,%s,%u,%d,%d,%d,%d,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g\n",
++                         tag ? tag : "untagged", tree_round, static_cast<int>(nidx),
++                         static_cast<int>(fidx), static_cast<int>(i), d_step, static_cast<double>(split_pt),
++                         static_cast<double>(loss_chg), static_cast<double>(left_sum.GetGrad()),
++                         static_cast<double>(left_sum.GetHess()),
++                         static_cast<double>(right_sum.GetGrad()),
++                         static_cast<double>(right_sum.GetHess()),
++                         static_cast<double>(parent.root_gain));
++          }
+           best.Update(loss_chg, fidx, split_pt, d_step == -1, false, left_sum, right_sum);
+         } else {
+           // backward enumeration: split at left bound of each bin
+@@ -321,6 +337,18 @@ class HistEvaluator {
+           } else {
+             split_pt = cut_val[i - 1];
+           }
++          if (std::getenv("XGB_SPLIT_DIAG")) {
++            auto tag = std::getenv("XGB_SPLIT_DIAG_TAG");
++            std::fprintf(stderr,
++                         "XGB_SPLIT_DIAG,%s,%u,%d,%d,%d,%d,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g\n",
++                         tag ? tag : "untagged", tree_round, static_cast<int>(nidx),
++                         static_cast<int>(fidx), static_cast<int>(i), d_step, static_cast<double>(split_pt),
++                         static_cast<double>(loss_chg), static_cast<double>(right_sum.GetGrad()),
++                         static_cast<double>(right_sum.GetHess()),
++                         static_cast<double>(left_sum.GetGrad()),
++                         static_cast<double>(left_sum.GetHess()),
++                         static_cast<double>(parent.root_gain));
++          }
+           best.Update(loss_chg, fidx, split_pt, d_step == -1, false, right_sum, left_sum);
+         }
+       }
+@@ -388,9 +416,11 @@ class HistEvaluator {
+             EnumeratePart<-1>(cut, sorted_idx, histogram, fidx, nidx, evaluator, best);
+           }
+         } else {
+-          auto grad_stats = EnumerateSplit<+1>(cut, histogram, fidx, nidx, evaluator, best);
++          auto grad_stats = EnumerateSplit<+1>(cut, histogram, fidx, nidx,
++                                               diagnostic_tree_round_, evaluator, best);
+           if (SplitContainsMissingValues(grad_stats, snode_[nidx])) {
+-            EnumerateSplit<-1>(cut, histogram, fidx, nidx, evaluator, best);
++            EnumerateSplit<-1>(cut, histogram, fidx, nidx, diagnostic_tree_round_, evaluator,
++                               best);
+           }
+         }
+       }
+@@ -479,12 +509,14 @@ class HistEvaluator {
+   // The column sampler must be constructed by caller since we need to preserve the rng
+   // for the entire training session.
+   explicit HistEvaluator(Context const *ctx, TrainParam const *param, MetaInfo const &info,
+-                         std::shared_ptr<common::ColumnSampler> sampler)
++                         std::shared_ptr<common::ColumnSampler> sampler,
++                         std::uint32_t diagnostic_tree_round = 0)
+       : ctx_{ctx},
+         param_{param},
+         column_sampler_{std::move(sampler)},
+         tree_evaluator_{*param, static_cast<bst_feature_t>(info.num_col_), DeviceOrd::CPU()},
+-        is_col_split_{info.IsColumnSplit()} {
++        is_col_split_{info.IsColumnSplit()},
++        diagnostic_tree_round_{diagnostic_tree_round} {
+     interaction_constraints_.Configure(*param, info.num_col_);
+     column_sampler_->Init(ctx, info.num_col_, info.feature_weights, param_->colsample_bynode,
+                           param_->colsample_bylevel, param_->colsample_bytree);
+diff --git a/src/tree/updater_quantile_hist.cc b/src/tree/updater_quantile_hist.cc
+index 6b4c1f7..50f0c08 100644
+--- a/src/tree/updater_quantile_hist.cc
++++ b/src/tree/updater_quantile_hist.cc
+@@ -422,6 +422,7 @@ class HistUpdater {
+   std::shared_ptr<common::ColumnSampler> col_sampler_;
+   std::unique_ptr<HistEvaluator> evaluator_;
+   std::vector<CommonRowPartitioner> partitioner_;
++  std::uint32_t diagnostic_tree_round_{0};
+ 
+   // back pointers to tree and data matrix
+   const RegTree *p_last_tree_{nullptr};
+@@ -485,7 +486,8 @@ class HistUpdater {
+     partitioner_.resize(page_idx);
+     histogram_builder_->Reset(ctx_, n_total_bins, 1, HistBatch(param_), collective::IsDistributed(),
+                               fmat->Info().IsColumnSplit(), hist_param_);
+-    evaluator_ = std::make_unique<HistEvaluator>(ctx_, this->param_, fmat->Info(), col_sampler_);
++    evaluator_ = std::make_unique<HistEvaluator>(ctx_, this->param_, fmat->Info(), col_sampler_,
++                                                 diagnostic_tree_round_++);
+     p_last_tree_ = p_tree;
+     monitor_->Stop(__func__);
+   }

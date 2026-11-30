@@ -1,0 +1,925 @@
+{
+  "overall": {
+    "rows": 29407,
+    "prediction_sha256": "f51d84102eeb6ab5c4ead517efa133396e107944bc3f90130d7ba8e92a8a91fb",
+    "metrics": {
+      "rmse": 0.9413434758107174,
+      "mae": 0.5763792828170167,
+      "mse": 0.8861275394514027,
+      "r2": 0.8722042683662384
+    },
+    "fold_assignment_sha256": "5ab07e5804932d591a03d86ddbdeaf84b66e48979e7c259a8fc39be5efd61cc1"
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "seed": 42,
+      "train_indices_sha256": "4d2303ceeffcc4cae37308816dfb6e0f040b0e3709bb787c800f61d10fb28b9d",
+      "test_indices_sha256": "a8e96c04da39d7fb124c0ebdd4328798f7f8ff75b54ebd0f81f977bf86ba88ea",
+      "train_features_sha256": "87a7bed0d1e52f04f66a9a33f55d71a6cb83e6418d032d248d9e1fc70db0614c",
+      "test_features_sha256": "9e27b10eeb88164c54177e949d9351d723ec5c90764779875da0270f11cdf175",
+      "train_target_sha256": "deb2e4010ad2e47f7a7e1d7522d4cf4cb84c9058246646f8f4bbd71e660d1d53",
+      "test_target_sha256": "9a0fa8bafbbcffdba25466ccdea35ef4e3b05d975a34b87f0a88cb1d41e815f2",
+      "train_rows": 23525,
+      "test_rows": 5882,
+      "fit_seconds": 0.9042200000258163,
+      "metrics": {
+        "rmse": 0.9248498396367696,
+        "mae": 0.5646027081785931,
+        "mse": 0.8553472258761585,
+        "r2": 0.8765059898032509
+      },
+      "prediction_sha256": "18864525a39482a6fcdccc5420b281c8127fb488d205eb82f782c537c84f4b35",
+      "model": {
+        "tree_count": 800,
+        "split_count": 5432,
+        "max_depth_observed": 3,
+        "split_counts_by_feature": {
+          "f0": 2762,
+          "f1": 2670
+        },
+        "gain_sum_by_feature": {
+          "f0": 359365.95615698287,
+          "f1": 322470.5014048556
+        },
+        "tree_dump_sha256": "04da0711e65a9d36b8df37be144261470319731ea94446b7c7922135ad44fab8",
+        "tree_structure_sha256": "54cb0c0794ad7ff2c1c5633bbde29a91fef215fc9ce5a72927e79dae1030a2d2",
+        "raw_model_sha256": "f3dc61eee02ccb9ba7c9c961591bdd52c24b9bee4204939f9744c779ce7312dc",
+        "explicit_parameters": {
+          "objective": "reg:squarederror",
+          "n_jobs": 1,
+          "random_state": 42,
+          "subsample": 0.9,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 1.0,
+          "n_estimators": 800,
+          "max_depth": 3,
+          "learning_rate": 0.1
+        },
+        "estimator_parameters": {
+          "objective": "reg:squarederror",
+          "base_score": null,
+          "booster": null,
+          "callbacks": null,
+          "colsample_bylevel": null,
+          "colsample_bynode": null,
+          "colsample_bytree": 0.9,
+          "device": null,
+          "early_stopping_rounds": null,
+          "enable_categorical": false,
+          "eval_metric": null,
+          "feature_types": null,
+          "feature_weights": null,
+          "gamma": null,
+          "grow_policy": null,
+          "importance_type": null,
+          "interaction_constraints": null,
+          "learning_rate": 0.1,
+          "max_bin": null,
+          "max_cat_threshold": null,
+          "max_cat_to_onehot": null,
+          "max_delta_step": null,
+          "max_depth": 3,
+          "max_leaves": null,
+          "min_child_weight": null,
+          "missing": "NaN",
+          "monotone_constraints": null,
+          "multi_strategy": null,
+          "n_estimators": 800,
+          "n_jobs": 1,
+          "num_parallel_tree": null,
+          "random_state": 42,
+          "reg_alpha": null,
+          "reg_lambda": 1.0,
+          "sampling_method": null,
+          "scale_pos_weight": null,
+          "subsample": 0.9,
+          "tree_method": null,
+          "validate_parameters": null,
+          "verbosity": null
+        },
+        "effective_booster_config": {
+          "learner": {
+            "generic_param": {
+              "device": "cpu",
+              "fail_on_invalid_gpu_id": "0",
+              "n_jobs": "1",
+              "nthread": "1",
+              "random_state": "42",
+              "seed": "42",
+              "seed_per_iteration": "0",
+              "validate_parameters": "1"
+            },
+            "gradient_booster": {
+              "gbtree_model_param": {
+                "num_parallel_tree": "1",
+                "num_trees": "800"
+              },
+              "gbtree_train_param": {
+                "process_type": "default",
+                "tree_method": "auto",
+                "updater": "grow_quantile_histmaker",
+                "updater_seq": "grow_quantile_histmaker"
+              },
+              "name": "gbtree",
+              "specified_updater": false,
+              "tree_train_param": {
+                "alpha": "0",
+                "colsample_bylevel": "1",
+                "colsample_bynode": "1",
+                "colsample_bytree": "0.899999976",
+                "eta": "0.100000001",
+                "gamma": "0",
+                "grow_policy": "depthwise",
+                "interaction_constraints": "",
+                "lambda": "1",
+                "learning_rate": "0.100000001",
+                "max_bin": "256",
+                "max_cat_threshold": "64",
+                "max_cat_to_onehot": "4",
+                "max_delta_step": "0",
+                "max_depth": "3",
+                "max_leaves": "0",
+                "min_child_weight": "1",
+                "min_split_loss": "0",
+                "monotone_constraints": "()",
+                "refresh_leaf": "1",
+                "reg_alpha": "0",
+                "reg_lambda": "1",
+                "sampling_method": "uniform",
+                "sparse_threshold": "0.20000000000000001",
+                "subsample": "0.899999976"
+              },
+              "updater": [
+                {
+                  "hist_train_param": {
+                    "debug_synchronize": "0",
+                    "max_cached_hist_node": "18446744073709551615"
+                  },
+                  "name": "grow_quantile_histmaker"
+                }
+              ]
+            },
+            "learner_model_param": {
+              "base_score": "[8.296753E1]",
+              "boost_from_average": "1",
+              "num_class": "0",
+              "num_feature": "2",
+              "num_target": "1"
+            },
+            "learner_train_param": {
+              "booster": "gbtree",
+              "disable_default_eval_metric": "0",
+              "multi_strategy": "one_output_per_tree",
+              "objective": "reg:squarederror"
+            },
+            "metrics": [
+              {
+                "name": "rmse"
+              }
+            ],
+            "objective": {
+              "name": "reg:squarederror",
+              "reg_loss_param": {
+                "scale_pos_weight": "1"
+              }
+            }
+          },
+          "version": [
+            3,
+            2,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "seed": 43,
+      "train_indices_sha256": "dec49a256776236f4612f3b5781f1158553d9ab851f4cbfd6dd28bf58152e6e7",
+      "test_indices_sha256": "cf3f3050d17a2c8ccf2af0627a5dddc20cef0ff522a1673f67a406152cc9ff95",
+      "train_features_sha256": "ae6224ccc45e5b76155aa88e50d226e35cbd3d30328c974d2dfa2500a713f38c",
+      "test_features_sha256": "998637b36e73f14fef8ae8f6b344a193e430770f7605d9931aa0bf850c4a7ca8",
+      "train_target_sha256": "deb21e53ec55aff36e1431c181696bf514bd25dd1f69621bcb289e2f7adfec2c",
+      "test_target_sha256": "e30f3810e0714b4cb158caa51c7b4e60a5ed2c7b900625a8539e1e60d2b584ef",
+      "train_rows": 23525,
+      "test_rows": 5882,
+      "fit_seconds": 0.9333778999862261,
+      "metrics": {
+        "rmse": 0.9150010504130002,
+        "mae": 0.5565023698851702,
+        "mse": 0.8372269222568938,
+        "r2": 0.8801115875792913
+      },
+      "prediction_sha256": "fa6a96f0adc94dbad1db085c78112aa458344b7828bd966073fc281ff0356440",
+      "model": {
+        "tree_count": 800,
+        "split_count": 5388,
+        "max_depth_observed": 3,
+        "split_counts_by_feature": {
+          "f0": 2828,
+          "f1": 2560
+        },
+        "gain_sum_by_feature": {
+          "f0": 534571.9907521061,
+          "f1": 145534.6903610693
+        },
+        "tree_dump_sha256": "fa5bbce1b7a4808ed31647c1565e63e93fb6e2a58ee2e6074bab2905088a2180",
+        "tree_structure_sha256": "8f82bb9cfe2d8d007f2a2da64f4fab86831b61c97ed2b6fad47d0dc48e8bd019",
+        "raw_model_sha256": "982ebeaeaf9a27f248d02719a2bd393f6cf1837039dc6ef2cf3ac1228bf25105",
+        "explicit_parameters": {
+          "objective": "reg:squarederror",
+          "n_jobs": 1,
+          "random_state": 43,
+          "subsample": 0.9,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 1.0,
+          "n_estimators": 800,
+          "max_depth": 3,
+          "learning_rate": 0.1
+        },
+        "estimator_parameters": {
+          "objective": "reg:squarederror",
+          "base_score": null,
+          "booster": null,
+          "callbacks": null,
+          "colsample_bylevel": null,
+          "colsample_bynode": null,
+          "colsample_bytree": 0.9,
+          "device": null,
+          "early_stopping_rounds": null,
+          "enable_categorical": false,
+          "eval_metric": null,
+          "feature_types": null,
+          "feature_weights": null,
+          "gamma": null,
+          "grow_policy": null,
+          "importance_type": null,
+          "interaction_constraints": null,
+          "learning_rate": 0.1,
+          "max_bin": null,
+          "max_cat_threshold": null,
+          "max_cat_to_onehot": null,
+          "max_delta_step": null,
+          "max_depth": 3,
+          "max_leaves": null,
+          "min_child_weight": null,
+          "missing": "NaN",
+          "monotone_constraints": null,
+          "multi_strategy": null,
+          "n_estimators": 800,
+          "n_jobs": 1,
+          "num_parallel_tree": null,
+          "random_state": 43,
+          "reg_alpha": null,
+          "reg_lambda": 1.0,
+          "sampling_method": null,
+          "scale_pos_weight": null,
+          "subsample": 0.9,
+          "tree_method": null,
+          "validate_parameters": null,
+          "verbosity": null
+        },
+        "effective_booster_config": {
+          "learner": {
+            "generic_param": {
+              "device": "cpu",
+              "fail_on_invalid_gpu_id": "0",
+              "n_jobs": "1",
+              "nthread": "1",
+              "random_state": "43",
+              "seed": "43",
+              "seed_per_iteration": "0",
+              "validate_parameters": "1"
+            },
+            "gradient_booster": {
+              "gbtree_model_param": {
+                "num_parallel_tree": "1",
+                "num_trees": "800"
+              },
+              "gbtree_train_param": {
+                "process_type": "default",
+                "tree_method": "auto",
+                "updater": "grow_quantile_histmaker",
+                "updater_seq": "grow_quantile_histmaker"
+              },
+              "name": "gbtree",
+              "specified_updater": false,
+              "tree_train_param": {
+                "alpha": "0",
+                "colsample_bylevel": "1",
+                "colsample_bynode": "1",
+                "colsample_bytree": "0.899999976",
+                "eta": "0.100000001",
+                "gamma": "0",
+                "grow_policy": "depthwise",
+                "interaction_constraints": "",
+                "lambda": "1",
+                "learning_rate": "0.100000001",
+                "max_bin": "256",
+                "max_cat_threshold": "64",
+                "max_cat_to_onehot": "4",
+                "max_delta_step": "0",
+                "max_depth": "3",
+                "max_leaves": "0",
+                "min_child_weight": "1",
+                "min_split_loss": "0",
+                "monotone_constraints": "()",
+                "refresh_leaf": "1",
+                "reg_alpha": "0",
+                "reg_lambda": "1",
+                "sampling_method": "uniform",
+                "sparse_threshold": "0.20000000000000001",
+                "subsample": "0.899999976"
+              },
+              "updater": [
+                {
+                  "hist_train_param": {
+                    "debug_synchronize": "0",
+                    "max_cached_hist_node": "18446744073709551615"
+                  },
+                  "name": "grow_quantile_histmaker"
+                }
+              ]
+            },
+            "learner_model_param": {
+              "base_score": "[8.297752E1]",
+              "boost_from_average": "1",
+              "num_class": "0",
+              "num_feature": "2",
+              "num_target": "1"
+            },
+            "learner_train_param": {
+              "booster": "gbtree",
+              "disable_default_eval_metric": "0",
+              "multi_strategy": "one_output_per_tree",
+              "objective": "reg:squarederror"
+            },
+            "metrics": [
+              {
+                "name": "rmse"
+              }
+            ],
+            "objective": {
+              "name": "reg:squarederror",
+              "reg_loss_param": {
+                "scale_pos_weight": "1"
+              }
+            }
+          },
+          "version": [
+            3,
+            2,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "seed": 44,
+      "train_indices_sha256": "1101e9d56dd0d85522f4c7aeb819a2a75745344d45cc05abcb91154f77c4859e",
+      "test_indices_sha256": "df8ea03d8d275a8378c34bfb187804e7cdfa582dfd417403cd648b71a612ded8",
+      "train_features_sha256": "b229da7f3a45ef55a825e13e97016a1f2e7db1950844f137d36b80e592df04b9",
+      "test_features_sha256": "bea09e7492285238f050215391670ed5237ab1a552f8539406016458556a1cbf",
+      "train_target_sha256": "8d46ad041519dea610595d820bb5704aa7d30c781b4a69aabe1b4d8072db487f",
+      "test_target_sha256": "6abe4c00ab5041b576283b49109e3504be980b392f87c1ab16782d261eca728b",
+      "train_rows": 23526,
+      "test_rows": 5881,
+      "fit_seconds": 1.1677894000313245,
+      "metrics": {
+        "rmse": 0.965478859945674,
+        "mae": 0.5931967737118149,
+        "mse": 0.9321494290019983,
+        "r2": 0.8652190656845506
+      },
+      "prediction_sha256": "1b048a3ce372101dd6b6d081d8d8a28c4b8d812f1e9d2b125f703d2a3cc3bcbd",
+      "model": {
+        "tree_count": 800,
+        "split_count": 5422,
+        "max_depth_observed": 3,
+        "split_counts_by_feature": {
+          "f1": 2849,
+          "f0": 2573
+        },
+        "gain_sum_by_feature": {
+          "f1": 295999.9457991689,
+          "f0": 385170.9003162126
+        },
+        "tree_dump_sha256": "11b7ff0e8754e99b731d70660cc535d550bcde5fd40a894b07f5ecadd80b2b0b",
+        "tree_structure_sha256": "16f80245c4ce5eb5f22dada3de80f38a60f2b8ab64b9b976367fc66cd2b19672",
+        "raw_model_sha256": "44246ba5f70a1ff7f9598108e7d0676027d016979aeb6392dfcc316c6ae56ec4",
+        "explicit_parameters": {
+          "objective": "reg:squarederror",
+          "n_jobs": 1,
+          "random_state": 44,
+          "subsample": 0.9,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 1.0,
+          "n_estimators": 800,
+          "max_depth": 3,
+          "learning_rate": 0.1
+        },
+        "estimator_parameters": {
+          "objective": "reg:squarederror",
+          "base_score": null,
+          "booster": null,
+          "callbacks": null,
+          "colsample_bylevel": null,
+          "colsample_bynode": null,
+          "colsample_bytree": 0.9,
+          "device": null,
+          "early_stopping_rounds": null,
+          "enable_categorical": false,
+          "eval_metric": null,
+          "feature_types": null,
+          "feature_weights": null,
+          "gamma": null,
+          "grow_policy": null,
+          "importance_type": null,
+          "interaction_constraints": null,
+          "learning_rate": 0.1,
+          "max_bin": null,
+          "max_cat_threshold": null,
+          "max_cat_to_onehot": null,
+          "max_delta_step": null,
+          "max_depth": 3,
+          "max_leaves": null,
+          "min_child_weight": null,
+          "missing": "NaN",
+          "monotone_constraints": null,
+          "multi_strategy": null,
+          "n_estimators": 800,
+          "n_jobs": 1,
+          "num_parallel_tree": null,
+          "random_state": 44,
+          "reg_alpha": null,
+          "reg_lambda": 1.0,
+          "sampling_method": null,
+          "scale_pos_weight": null,
+          "subsample": 0.9,
+          "tree_method": null,
+          "validate_parameters": null,
+          "verbosity": null
+        },
+        "effective_booster_config": {
+          "learner": {
+            "generic_param": {
+              "device": "cpu",
+              "fail_on_invalid_gpu_id": "0",
+              "n_jobs": "1",
+              "nthread": "1",
+              "random_state": "44",
+              "seed": "44",
+              "seed_per_iteration": "0",
+              "validate_parameters": "1"
+            },
+            "gradient_booster": {
+              "gbtree_model_param": {
+                "num_parallel_tree": "1",
+                "num_trees": "800"
+              },
+              "gbtree_train_param": {
+                "process_type": "default",
+                "tree_method": "auto",
+                "updater": "grow_quantile_histmaker",
+                "updater_seq": "grow_quantile_histmaker"
+              },
+              "name": "gbtree",
+              "specified_updater": false,
+              "tree_train_param": {
+                "alpha": "0",
+                "colsample_bylevel": "1",
+                "colsample_bynode": "1",
+                "colsample_bytree": "0.899999976",
+                "eta": "0.100000001",
+                "gamma": "0",
+                "grow_policy": "depthwise",
+                "interaction_constraints": "",
+                "lambda": "1",
+                "learning_rate": "0.100000001",
+                "max_bin": "256",
+                "max_cat_threshold": "64",
+                "max_cat_to_onehot": "4",
+                "max_delta_step": "0",
+                "max_depth": "3",
+                "max_leaves": "0",
+                "min_child_weight": "1",
+                "min_split_loss": "0",
+                "monotone_constraints": "()",
+                "refresh_leaf": "1",
+                "reg_alpha": "0",
+                "reg_lambda": "1",
+                "sampling_method": "uniform",
+                "sparse_threshold": "0.20000000000000001",
+                "subsample": "0.899999976"
+              },
+              "updater": [
+                {
+                  "hist_train_param": {
+                    "debug_synchronize": "0",
+                    "max_cached_hist_node": "18446744073709551615"
+                  },
+                  "name": "grow_quantile_histmaker"
+                }
+              ]
+            },
+            "learner_model_param": {
+              "base_score": "[8.297667E1]",
+              "boost_from_average": "1",
+              "num_class": "0",
+              "num_feature": "2",
+              "num_target": "1"
+            },
+            "learner_train_param": {
+              "booster": "gbtree",
+              "disable_default_eval_metric": "0",
+              "multi_strategy": "one_output_per_tree",
+              "objective": "reg:squarederror"
+            },
+            "metrics": [
+              {
+                "name": "rmse"
+              }
+            ],
+            "objective": {
+              "name": "reg:squarederror",
+              "reg_loss_param": {
+                "scale_pos_weight": "1"
+              }
+            }
+          },
+          "version": [
+            3,
+            2,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "seed": 45,
+      "train_indices_sha256": "09d3c5a32594cf135ccf69560f2eeb541affa4b09e2c9d8fcd659db88e68094b",
+      "test_indices_sha256": "79685655c1de3760492cb65270cefeb738dacb951326d199247a16ff0726d6f2",
+      "train_features_sha256": "88a8d61a3e3b51a2f29fad0b00c5057edbd856d4e41f413411e3dc6415f85450",
+      "test_features_sha256": "e59f5282bdc78a17a54976954a49232442fc434446f5f1c20c9faff3f2ac20fa",
+      "train_target_sha256": "da61deccc12d2a72972732db751252214f8a2dd2649b412ba60fdc2b1c98d9c4",
+      "test_target_sha256": "faa2138057a6cfb965c3a98918df56d1eb78bcddff78e9b50911188a189997ff",
+      "train_rows": 23526,
+      "test_rows": 5881,
+      "fit_seconds": 1.0290345000103116,
+      "metrics": {
+        "rmse": 0.9450007025325836,
+        "mae": 0.5768754735767657,
+        "mse": 0.8930263277870766,
+        "r2": 0.8713636342279651
+      },
+      "prediction_sha256": "58828d772a60233013cd8caab12d3372a881904980662bf17e751eb6dbcb78f9",
+      "model": {
+        "tree_count": 800,
+        "split_count": 5454,
+        "max_depth_observed": 3,
+        "split_counts_by_feature": {
+          "f0": 3010,
+          "f1": 2444
+        },
+        "gain_sum_by_feature": {
+          "f0": 520065.7017023728,
+          "f1": 161479.0331891348
+        },
+        "tree_dump_sha256": "58acc4bdb97eb2dbcdaeca4dc403caff5401de7f1c3c43c49a040052a1aded3a",
+        "tree_structure_sha256": "db316f8fda8456cfbfb72c3f9b943db28a3eb484771d08c1420a48f50bde1322",
+        "raw_model_sha256": "05746174453820ecb6f7627512866ddc426faa16f57c2f4321207fcdba3769d2",
+        "explicit_parameters": {
+          "objective": "reg:squarederror",
+          "n_jobs": 1,
+          "random_state": 45,
+          "subsample": 0.9,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 1.0,
+          "n_estimators": 800,
+          "max_depth": 3,
+          "learning_rate": 0.1
+        },
+        "estimator_parameters": {
+          "objective": "reg:squarederror",
+          "base_score": null,
+          "booster": null,
+          "callbacks": null,
+          "colsample_bylevel": null,
+          "colsample_bynode": null,
+          "colsample_bytree": 0.9,
+          "device": null,
+          "early_stopping_rounds": null,
+          "enable_categorical": false,
+          "eval_metric": null,
+          "feature_types": null,
+          "feature_weights": null,
+          "gamma": null,
+          "grow_policy": null,
+          "importance_type": null,
+          "interaction_constraints": null,
+          "learning_rate": 0.1,
+          "max_bin": null,
+          "max_cat_threshold": null,
+          "max_cat_to_onehot": null,
+          "max_delta_step": null,
+          "max_depth": 3,
+          "max_leaves": null,
+          "min_child_weight": null,
+          "missing": "NaN",
+          "monotone_constraints": null,
+          "multi_strategy": null,
+          "n_estimators": 800,
+          "n_jobs": 1,
+          "num_parallel_tree": null,
+          "random_state": 45,
+          "reg_alpha": null,
+          "reg_lambda": 1.0,
+          "sampling_method": null,
+          "scale_pos_weight": null,
+          "subsample": 0.9,
+          "tree_method": null,
+          "validate_parameters": null,
+          "verbosity": null
+        },
+        "effective_booster_config": {
+          "learner": {
+            "generic_param": {
+              "device": "cpu",
+              "fail_on_invalid_gpu_id": "0",
+              "n_jobs": "1",
+              "nthread": "1",
+              "random_state": "45",
+              "seed": "45",
+              "seed_per_iteration": "0",
+              "validate_parameters": "1"
+            },
+            "gradient_booster": {
+              "gbtree_model_param": {
+                "num_parallel_tree": "1",
+                "num_trees": "800"
+              },
+              "gbtree_train_param": {
+                "process_type": "default",
+                "tree_method": "auto",
+                "updater": "grow_quantile_histmaker",
+                "updater_seq": "grow_quantile_histmaker"
+              },
+              "name": "gbtree",
+              "specified_updater": false,
+              "tree_train_param": {
+                "alpha": "0",
+                "colsample_bylevel": "1",
+                "colsample_bynode": "1",
+                "colsample_bytree": "0.899999976",
+                "eta": "0.100000001",
+                "gamma": "0",
+                "grow_policy": "depthwise",
+                "interaction_constraints": "",
+                "lambda": "1",
+                "learning_rate": "0.100000001",
+                "max_bin": "256",
+                "max_cat_threshold": "64",
+                "max_cat_to_onehot": "4",
+                "max_delta_step": "0",
+                "max_depth": "3",
+                "max_leaves": "0",
+                "min_child_weight": "1",
+                "min_split_loss": "0",
+                "monotone_constraints": "()",
+                "refresh_leaf": "1",
+                "reg_alpha": "0",
+                "reg_lambda": "1",
+                "sampling_method": "uniform",
+                "sparse_threshold": "0.20000000000000001",
+                "subsample": "0.899999976"
+              },
+              "updater": [
+                {
+                  "hist_train_param": {
+                    "debug_synchronize": "0",
+                    "max_cached_hist_node": "18446744073709551615"
+                  },
+                  "name": "grow_quantile_histmaker"
+                }
+              ]
+            },
+            "learner_model_param": {
+              "base_score": "[8.2972244E1]",
+              "boost_from_average": "1",
+              "num_class": "0",
+              "num_feature": "2",
+              "num_target": "1"
+            },
+            "learner_train_param": {
+              "booster": "gbtree",
+              "disable_default_eval_metric": "0",
+              "multi_strategy": "one_output_per_tree",
+              "objective": "reg:squarederror"
+            },
+            "metrics": [
+              {
+                "name": "rmse"
+              }
+            ],
+            "objective": {
+              "name": "reg:squarederror",
+              "reg_loss_param": {
+                "scale_pos_weight": "1"
+              }
+            }
+          },
+          "version": [
+            3,
+            2,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "seed": 46,
+      "train_indices_sha256": "0e2e290bdc3f670efb13d5fa3f9e512808ec919e12ebb3430beb08e16bc1dfe0",
+      "test_indices_sha256": "7f42196acd011b6446cd22fbf76599600e7a3ef8cf0f02f80c76817d921aad8f",
+      "train_features_sha256": "8a5d119ed13dd5a76c824c0bf8f6018bc01c2d074871b5ba5a3b35529bc90216",
+      "test_features_sha256": "a53e6240a1f81c47979a0152f6c0c06c5ccb1e65bbbf505122a145d3d82bc1ba",
+      "train_target_sha256": "0175144fdb59a3f810b6fe36fe3f2620abe5e35f618fad343dbcbb749ed4b608",
+      "test_target_sha256": "4f3b69a2f7faded42cf0a00621da5554493137cdd6fe96b0a32ba5996e1acbf6",
+      "train_rows": 23526,
+      "test_rows": 5881,
+      "fit_seconds": 0.9370389000396244,
+      "metrics": {
+        "rmse": 0.955458707223582,
+        "mae": 0.5907244710635627,
+        "mse": 0.9129013412093584,
+        "r2": 0.8676370415908097
+      },
+      "prediction_sha256": "322fdcbfa8b0ae81fc3f9436653ddf35a88a8761310ab6a5674e76840acbc8e3",
+      "model": {
+        "tree_count": 800,
+        "split_count": 5438,
+        "max_depth_observed": 3,
+        "split_counts_by_feature": {
+          "f0": 2689,
+          "f1": 2749
+        },
+        "gain_sum_by_feature": {
+          "f0": 439717.0413032385,
+          "f1": 243167.0063744934
+        },
+        "tree_dump_sha256": "6c1e5fc5723a3cea596aaa9b2535eb38269ce441af97172413183ce49a0844d1",
+        "tree_structure_sha256": "ab283a04e2af218ed345993ad894b87bb7488ee2088de980c1051efbcbf24dbe",
+        "raw_model_sha256": "e10fbc8bb2077d22936f6ef00116a287285848d1d6e758b87984acacbe4d9d6e",
+        "explicit_parameters": {
+          "objective": "reg:squarederror",
+          "n_jobs": 1,
+          "random_state": 46,
+          "subsample": 0.9,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 1.0,
+          "n_estimators": 800,
+          "max_depth": 3,
+          "learning_rate": 0.1
+        },
+        "estimator_parameters": {
+          "objective": "reg:squarederror",
+          "base_score": null,
+          "booster": null,
+          "callbacks": null,
+          "colsample_bylevel": null,
+          "colsample_bynode": null,
+          "colsample_bytree": 0.9,
+          "device": null,
+          "early_stopping_rounds": null,
+          "enable_categorical": false,
+          "eval_metric": null,
+          "feature_types": null,
+          "feature_weights": null,
+          "gamma": null,
+          "grow_policy": null,
+          "importance_type": null,
+          "interaction_constraints": null,
+          "learning_rate": 0.1,
+          "max_bin": null,
+          "max_cat_threshold": null,
+          "max_cat_to_onehot": null,
+          "max_delta_step": null,
+          "max_depth": 3,
+          "max_leaves": null,
+          "min_child_weight": null,
+          "missing": "NaN",
+          "monotone_constraints": null,
+          "multi_strategy": null,
+          "n_estimators": 800,
+          "n_jobs": 1,
+          "num_parallel_tree": null,
+          "random_state": 46,
+          "reg_alpha": null,
+          "reg_lambda": 1.0,
+          "sampling_method": null,
+          "scale_pos_weight": null,
+          "subsample": 0.9,
+          "tree_method": null,
+          "validate_parameters": null,
+          "verbosity": null
+        },
+        "effective_booster_config": {
+          "learner": {
+            "generic_param": {
+              "device": "cpu",
+              "fail_on_invalid_gpu_id": "0",
+              "n_jobs": "1",
+              "nthread": "1",
+              "random_state": "46",
+              "seed": "46",
+              "seed_per_iteration": "0",
+              "validate_parameters": "1"
+            },
+            "gradient_booster": {
+              "gbtree_model_param": {
+                "num_parallel_tree": "1",
+                "num_trees": "800"
+              },
+              "gbtree_train_param": {
+                "process_type": "default",
+                "tree_method": "auto",
+                "updater": "grow_quantile_histmaker",
+                "updater_seq": "grow_quantile_histmaker"
+              },
+              "name": "gbtree",
+              "specified_updater": false,
+              "tree_train_param": {
+                "alpha": "0",
+                "colsample_bylevel": "1",
+                "colsample_bynode": "1",
+                "colsample_bytree": "0.899999976",
+                "eta": "0.100000001",
+                "gamma": "0",
+                "grow_policy": "depthwise",
+                "interaction_constraints": "",
+                "lambda": "1",
+                "learning_rate": "0.100000001",
+                "max_bin": "256",
+                "max_cat_threshold": "64",
+                "max_cat_to_onehot": "4",
+                "max_delta_step": "0",
+                "max_depth": "3",
+                "max_leaves": "0",
+                "min_child_weight": "1",
+                "min_split_loss": "0",
+                "monotone_constraints": "()",
+                "refresh_leaf": "1",
+                "reg_alpha": "0",
+                "reg_lambda": "1",
+                "sampling_method": "uniform",
+                "sparse_threshold": "0.20000000000000001",
+                "subsample": "0.899999976"
+              },
+              "updater": [
+                {
+                  "hist_train_param": {
+                    "debug_synchronize": "0",
+                    "max_cached_hist_node": "18446744073709551615"
+                  },
+                  "name": "grow_quantile_histmaker"
+                }
+              ]
+            },
+            "learner_model_param": {
+              "base_score": "[8.295624E1]",
+              "boost_from_average": "1",
+              "num_class": "0",
+              "num_feature": "2",
+              "num_target": "1"
+            },
+            "learner_train_param": {
+              "booster": "gbtree",
+              "disable_default_eval_metric": "0",
+              "multi_strategy": "one_output_per_tree",
+              "objective": "reg:squarederror"
+            },
+            "metrics": [
+              {
+                "name": "rmse"
+              }
+            ],
+            "objective": {
+              "name": "reg:squarederror",
+              "reg_loss_param": {
+                "scale_pos_weight": "1"
+              }
+            }
+          },
+          "version": [
+            3,
+            2,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

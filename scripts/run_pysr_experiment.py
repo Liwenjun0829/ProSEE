@@ -7,7 +7,8 @@ Example:
 
 The matching sidecar is inferred from ``configs/experiments/pysr`` unless
 ``--pysr-config`` is supplied explicitly. Results and PySR-only canonicalized
-artifacts are written under a fresh ``results/experiments/<scene>/pysr/run_NNN/`` tree.
+core results are written under ``results/experiments/<scene>/pysr/run_NNN/``;
+supplementary artifacts use the matching ``outputs/`` path.
 """
 
 from __future__ import annotations
@@ -131,7 +132,10 @@ def run_pysr_experiment(
             "No PySR test Pareto fronts were produced; skipping PySR canonicalization.",
             flush=True,
         )
-    print(f"PySR experiment complete: {run_dir}", flush=True)
+    auxiliary_dir = pipeline.partition_experiment_artifacts(run_dir)
+    print(f"PySR core results: {run_dir}", flush=True)
+    if auxiliary_dir is not None:
+        print(f"PySR supplementary outputs: {auxiliary_dir}", flush=True)
     return run_dir
 
 

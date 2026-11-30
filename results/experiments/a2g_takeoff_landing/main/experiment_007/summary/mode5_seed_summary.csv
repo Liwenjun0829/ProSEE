@@ -1,0 +1,11 @@
+﻿best_mean_r2,best_validation_mean_r2,final_hypervolume,iterations,minimum_complexity,output_directory,pareto_front_size,pysr_best_test_mean_r2,pysr_best_validation_mean_r2,run_completed,seed
+0.5646446999896868,0.7935967623108446,0.6773382810839211,40,14.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_001,8,,,True,1518
+0.5768831279097979,0.7913333389018264,0.5040521701376759,40,12.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_002,14,,,True,1519
+0.5827060110229939,0.7831548001092992,0.3084779020791648,40,14.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_003,17,,,True,1520
+0.577860901285171,0.7917695309600608,0.5837161957342039,40,13.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_004,5,,,True,1521
+0.5678366775484416,0.7713285744571021,0.6288937756947155,40,13.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_005,8,,,True,1522
+0.5596058825522122,0.8049620619769811,0.13392431339218397,40,14.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_006,9,,,True,1523
+0.5617199174455392,0.7811134760648867,0.4346105077682571,40,12.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_007,11,,,True,1524
+0.5832498200044546,0.7936046135756069,0.3808957671311217,40,12.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_008,11,,,True,1525
+0.5550260842216943,0.7832586664289969,0.2950116591912768,40,12.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_009,5,,,True,1526
+0.5507464595855878,0.7983936382070068,0.49686625831536557,40,15.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_010,10,,,True,1527

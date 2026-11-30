@@ -1,16 +1,16 @@
 # Results directory
 
-New generated results are grouped here. Run-specific files stay together so
-each result can be traced to its seed and configuration.
+New runs keep concise scientific results and run metadata here. Experiment
+tables include Pareto fronts, per-dataset fits, validation/test metrics,
+hypervolume series, configurations, and cross-seed summary tables.
 
-- `experiments/<scene>/main/`: main formula-search experiments.
-- `experiments/<scene>/pysr/`: PySR baseline runs associated with an experiment.
-- `formula_discovery/`: runs from the general formula-discovery configuration.
-- `baselines/`: standalone baseline runs.
-- `summaries/`: curated cross-run summary tables and reports.
-- `figures/`: exported figures intended for comparison or publication.
-- `logs/`: run logs and diagnostic captures.
+- `experiments/<scene>/main/`: main formula-search results.
+- `experiments/<scene>/pysr/`: PySR baseline results.
+- `formula_discovery/`: core results from the general formula-discovery run.
+
+Supplementary artifacts use the same relative layout under `outputs/`. This
+includes plots, logs, diagnostics, fitted ranking models, intermediate tables,
+and split-index manifests under `outputs/splits/`.
 
 Generated files are ignored by Git; this README and directory markers keep the
-standard layout available in a fresh checkout. Existing results under the
-legacy `outputs/` directory are left untouched.
+standard layout available in a fresh checkout.

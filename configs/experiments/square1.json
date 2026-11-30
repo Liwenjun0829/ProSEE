@@ -5,8 +5,14 @@
   "require_integer_exponents": true,
   "seed": 1518,
   "log_level": "INFO",
+  "memory_guard": {
+    "enabled": true,
+    "min_available_bytes": 8589934592,
+    "min_available_fraction": 0.05,
+    "check_interval_seconds": 2
+  },
   "mode5_fit_batch_rounds": 5,
-  "mode5_constant_test_timeout_seconds": 210,
+  "mode5_constant_test_timeout_seconds": 600,
   "periodic_constant_significance_enabled": true,
   "mode2": {
     "validation_r2_window": 0.1
@@ -49,7 +55,7 @@
     "max_depth": null,
     "min_samples_leaf": 2,
     "max_features": 1.0,
-    "n_jobs": 24,
+    "n_jobs": 4,
     "learning_rate": 0.05,
     "subsample": 0.9,
     "colsample_bytree": 0.9,
@@ -98,11 +104,11 @@
       },
       {
         "name": "freq2",
-        "csv_path": "../../../../data/processed/Square1/standardized_pathloss_dataset_f3p5GHz_V.csv"
+        "csv_path": "../../../../data/processed/Square1/standardized_pathloss_dataset_f28p0GHz_V.csv"
       },
       {
         "name": "freq3",
-        "csv_path": "../../../../data/processed/Square1/standardized_pathloss_dataset_f28p0GHz_V.csv"
+        "csv_path": "../../../../data/processed/Square1/standardized_pathloss_dataset_f3p5GHz_V.csv"
       }
     ],
     "split": {

@@ -1,0 +1,10 @@
+{
+  "train_rows": 23525,
+  "validation_rows": 5882,
+  "train_indices_sha256": "0acd99c8d08d03c10d8039d743ff15ba7c0a865884072afc30af5e59b91947b7",
+  "validation_indices_sha256": "3ca86741ce7ffd56e25bb436df6878e1e02bff40fae58a37361b07a55b955cd3",
+  "train_features_sha256": "83d5ea2a55f870a76c9502ac1cbc96f30483bad9f22d6e153a2dd7fd98298c54",
+  "validation_features_sha256": "85d80c29cd61343fa0bd3a3be46b7255fc2cb61e48845999df6231bdf9206a17",
+  "train_target_sha256": "8288ecbc83728468934a0d111b70860ebfcf9745e6d2cccc32394fd13a3520c9",
+  "validation_target_sha256": "16e4133374feb483b347f0a449e4ca6c4a5b84d0cd0fe9aabe6eee4dd841bb61"
+}

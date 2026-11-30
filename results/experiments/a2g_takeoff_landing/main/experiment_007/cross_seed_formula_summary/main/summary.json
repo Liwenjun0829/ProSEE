@@ -1,0 +1,130 @@
+{
+  "experiment_directory": "/home/lwj/ProSEE/results/experiments/a2g_takeoff_landing/main/experiment_007",
+  "data_mode": "csv",
+  "outputs": {
+    "main_model": {
+      "source_relative_path": "test_pareto_front.csv",
+      "repeated_structure_count": 15,
+      "result_count": 98,
+      "missing_seed_files": [],
+      "csv": "/home/lwj/ProSEE/results/experiments/a2g_takeoff_landing/main/experiment_007/cross_seed_formula_summary/main/main_model_repeated_structures.csv",
+      "all_results_csv": "/home/lwj/ProSEE/results/experiments/a2g_takeoff_landing/main/experiment_007/cross_seed_formula_summary/main/main_model_all_results.csv"
+    }
+  },
+  "rule": {
+    "model_scope": "main",
+    "files": "only the requested Main-model or PySR result routes are read",
+    "operand_order": "sort Add/Mul children only; preserve Pow and function argument order",
+    "parameter_symbols": "aN, cN[_left|_right], pN, cconst_product_N[_left|_right], and cconst_output_N[_left|_right] alpha-renamed C1, C2, ... left-to-right; explicit product signs are absorbed into a free parameter",
+    "floating_literals": "main-model floating literals and every PySR numeric literal (including integers) are alpha-renamed C1, C2, ...; each PySR literal occurrence gets a distinct parameter before canonicalization",
+    "pysr_template_rows": "only the expression after f= is canonicalized; trailing fitted parameter vectors are treated as metadata",
+    "readable_expression_format": "SymPy-like infix expression using normalized parameter names",
+    "integer_literals": "preserved unless they are standalone additive constants absorbed into a variable log",
+    "log_quotients": "log(Abs(1/expr)) becomes -log(Abs(expr)); for other constant numerators, use -log(Abs(C*expr))",
+    "standalone_additive_constants": "an additive offset may be absorbed into a first canonical log as A*log(Abs(C*f)); logs whose argument already has a constant multiplier are left as-is",
+    "parameter_products": "multiple direct fitted-parameter factors in one product are merged into one free canonical constant",
+    "complexity": "mean_complexity is recomputed by counting every node in the canonicalized expression tree (same node_count rule as formula_discovery_pipeline); mean_source_complexity retains the source Pareto complexity for reference",
+    "repeat_definition": "same canonical structure appears in at least two distinct seeds",
+    "comparison_metrics": "For each canonical structure, select the validation-R2-best occurrence within each seed, then average each metric across those selected seed rows with equal seed weight."
+  },
+  "plots": {
+    "test": {
+      "png": "/home/lwj/ProSEE/results/experiments/a2g_takeoff_landing/main/experiment_007/cross_seed_formula_summary/main/repeated_structures_test_bubble_scatter.png",
+      "pdf": "/home/lwj/ProSEE/results/experiments/a2g_takeoff_landing/main/experiment_007/cross_seed_formula_summary/main/repeated_structures_test_bubble_scatter.pdf",
+      "metric_field": "mean_test_r2",
+      "metric_label": "Mean test $R^2$",
+      "bubble_area_rule": "area = 72 points^2 * distinct seed frequency; shared across models",
+      "model_styles": {
+        "main_model": {
+          "label": "Main model",
+          "color": "#2878B5",
+          "marker": "o"
+        },
+        "pysr_baseline": {
+          "label": "PySR",
+          "color": "#E07A28",
+          "marker": "^"
+        },
+        "pysr_shared_structure": {
+          "label": "PySR shared structure",
+          "color": "#E07A28",
+          "marker": "^"
+        },
+        "pysr_independent_segment_1": {
+          "label": "PySR segment 1",
+          "color": "#E07A28",
+          "marker": "^"
+        },
+        "pysr_independent_segment_2": {
+          "label": "PySR segment 2",
+          "color": "#E07A28",
+          "marker": "^"
+        },
+        "realdata_mat_shared_structure": {
+          "label": "realdata_mat shared structure",
+          "color": "#2878B5",
+          "marker": "o"
+        },
+        "realdata_mat_independent_segment_1": {
+          "label": "realdata_mat segment 1",
+          "color": "#E07A28",
+          "marker": "^"
+        },
+        "realdata_mat_independent_segment_2": {
+          "label": "realdata_mat segment 2",
+          "color": "#6A4C93",
+          "marker": "s"
+        }
+      }
+    },
+    "validation": {
+      "png": "/home/lwj/ProSEE/results/experiments/a2g_takeoff_landing/main/experiment_007/cross_seed_formula_summary/main/repeated_structures_validation_bubble_scatter.png",
+      "pdf": "/home/lwj/ProSEE/results/experiments/a2g_takeoff_landing/main/experiment_007/cross_seed_formula_summary/main/repeated_structures_validation_bubble_scatter.pdf",
+      "metric_field": "mean_validation_r2",
+      "metric_label": "Mean validation $R^2$",
+      "bubble_area_rule": "area = 72 points^2 * distinct seed frequency; shared across models",
+      "model_styles": {
+        "main_model": {
+          "label": "Main model",
+          "color": "#2878B5",
+          "marker": "o"
+        },
+        "pysr_baseline": {
+          "label": "PySR",
+          "color": "#E07A28",
+          "marker": "^"
+        },
+        "pysr_shared_structure": {
+          "label": "PySR shared structure",
+          "color": "#E07A28",
+          "marker": "^"
+        },
+        "pysr_independent_segment_1": {
+          "label": "PySR segment 1",
+          "color": "#E07A28",
+          "marker": "^"
+        },
+        "pysr_independent_segment_2": {
+          "label": "PySR segment 2",
+          "color": "#E07A28",
+          "marker": "^"
+        },
+        "realdata_mat_shared_structure": {
+          "label": "realdata_mat shared structure",
+          "color": "#2878B5",
+          "marker": "o"
+        },
+        "realdata_mat_independent_segment_1": {
+          "label": "realdata_mat segment 1",
+          "color": "#E07A28",
+          "marker": "^"
+        },
+        "realdata_mat_independent_segment_2": {
+          "label": "realdata_mat segment 2",
+          "color": "#6A4C93",
+          "marker": "s"
+        }
+      }
+    }
+  }
+}

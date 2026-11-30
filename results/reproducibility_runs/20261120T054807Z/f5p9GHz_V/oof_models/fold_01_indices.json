@@ -1,0 +1,12 @@
+{
+  "fold": 1,
+  "seed": 43,
+  "train_indices_sha256": "dec49a256776236f4612f3b5781f1158553d9ab851f4cbfd6dd28bf58152e6e7",
+  "test_indices_sha256": "cf3f3050d17a2c8ccf2af0627a5dddc20cef0ff522a1673f67a406152cc9ff95",
+  "train_features_sha256": "ae6224ccc45e5b76155aa88e50d226e35cbd3d30328c974d2dfa2500a713f38c",
+  "test_features_sha256": "998637b36e73f14fef8ae8f6b344a193e430770f7605d9931aa0bf850c4a7ca8",
+  "train_target_sha256": "deb21e53ec55aff36e1431c181696bf514bd25dd1f69621bcb289e2f7adfec2c",
+  "test_target_sha256": "e30f3810e0714b4cb158caa51c7b4e60a5ed2c7b900625a8539e1e60d2b584ef",
+  "train_rows": 23525,
+  "test_rows": 5882
+}

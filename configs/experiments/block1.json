@@ -1,13 +1,20 @@
 {
-  "_comment": "Archived research experiment for Block1 legacy exports; seed range starts at 1518.",
+  "_comment": "Block1 experiment using ProSEE processed class-1 datasets; seed range starts at 1518.",
   "stage": "all",
   "minimal_output_artifacts": true,
   "require_integer_exponents": true,
   "seed": 1518,
   "log_level": "INFO",
+  "memory_guard": {
+    "enabled": true,
+    "min_available_bytes": 8589934592,
+    "min_available_fraction": 0.05,
+    "check_interval_seconds": 2
+  },
   "mode5_fit_batch_rounds": 5,
-  "mode5_constant_test_timeout_seconds": 210,
+  "mode5_constant_test_timeout_seconds": 600,
   "periodic_constant_significance_enabled": true,
+  "disable_all_ablations": true,
   "mode2": {
     "validation_r2_window": 0.1
   },
@@ -49,7 +56,7 @@
     "max_depth": null,
     "min_samples_leaf": 2,
     "max_features": 1.0,
-    "n_jobs": 24,
+    "n_jobs": 4,
     "learning_rate": 0.05,
     "subsample": 0.9,
     "colsample_bytree": 0.9,
@@ -85,7 +92,7 @@
         }
       }
     },
-    "csv_path": "../../../../data/legacy/experiment_inputs/class1_all_freq1.csv",
+    "csv_path": "../../../../data/processed/Block1/f1p4GHz_V/f1p4GHz_V_class1_all.csv",
     "features": [
       "tx_rx_distance",
       "rx_height"
@@ -94,15 +101,15 @@
     "csv_files": [
       {
         "name": "freq1",
-        "csv_path": "../../../../data/legacy/experiment_inputs/class1_all_freq1.csv"
+        "csv_path": "../../../../data/processed/Block1/f1p4GHz_V/f1p4GHz_V_class1_all.csv"
       },
       {
         "name": "freq2",
-        "csv_path": "../../../../data/legacy/experiment_inputs/class1_all_freq2.csv"
+        "csv_path": "../../../../data/processed/Block1/f28p0GHz_V/f28p0GHz_V_class1_all.csv"
       },
       {
         "name": "freq3",
-        "csv_path": "../../../../data/legacy/experiment_inputs/class1_all_freq3.csv"
+        "csv_path": "../../../../data/processed/Block1/f5p9GHz_V/f5p9GHz_V_class1_all.csv"
       }
     ],
     "split": {

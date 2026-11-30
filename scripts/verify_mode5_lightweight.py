@@ -57,9 +57,9 @@ PROSEE_CSV_SOURCES: dict[int, dict[str, Path]] = {
         "freq3": PROSEE_PROCESSED_ROOT / "Square1" / "standardized_pathloss_dataset_f3p5GHz_V.csv",
     },
     59: {
-        "freq1": PROJECT_ROOT / "data" / "legacy" / "experiment_inputs" / "class1_all_freq1.csv",
-        "freq2": PROJECT_ROOT / "data" / "legacy" / "experiment_inputs" / "class1_all_freq2.csv",
-        "freq3": PROJECT_ROOT / "data" / "legacy" / "experiment_inputs" / "class1_all_freq3.csv",
+        "freq1": PROSEE_PROCESSED_ROOT / "Block1" / "f1p4GHz_V" / "f1p4GHz_V_class1_all.csv",
+        "freq2": PROSEE_PROCESSED_ROOT / "Block1" / "f28p0GHz_V" / "f28p0GHz_V_class1_all.csv",
+        "freq3": PROSEE_PROCESSED_ROOT / "Block1" / "f5p9GHz_V" / "f5p9GHz_V_class1_all.csv",
     },
 }
 
@@ -74,9 +74,7 @@ def build_lightweight_config(experiment: int, output_dir: Path) -> dict[str, Any
     config.pop("gpu", None)
     config["output"] = {**config.get("output", {}), "directory": str(output_dir)}
 
-    # Rebase datasets that were moved to ProSEE. Experiment 059 uses the
-    # preserved legacy Block1 exports because ProSEE's current freq2/freq3
-    # class-1 exports contain different file_name membership.
+    # Rebase datasets to their canonical ProSEE processed-data locations.
     for csv_source in config.get("data", {}).get("csv_files", []):
         source_name = csv_source.get("name")
         replacement = PROSEE_CSV_SOURCES.get(experiment, {}).get(source_name)

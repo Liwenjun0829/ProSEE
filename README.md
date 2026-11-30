@@ -1,45 +1,29 @@
 # ProSEE
 
-ProSEE contains the data preparation and symbolic formula-discovery
-workflow used for propagation-model studies. The repository layout separates
-immutable research data, reproducible configuration, numerical code, scripts,
-tests, and generated outputs.
+ProSEE contains data preparation and symbolic formula-discovery workflows for
+propagation-model studies. The repository separates data, configuration,
+implementation, runnable workflows, and generated outputs.
 
 ## Project layout
 
 ```text
 ProSEE/
-├── configs/
-│   ├── formula_discovery/       # search pipeline and generation configuration
-│   └── structure_screen/        # formula-structure model CLI configuration
+├── configs/                    # workflow configuration files
 ├── data/
 │   ├── raw/                     # local-only source measurements; not distributed
 │   ├── processed/               # reproducible preprocessing outputs
-│   └── legacy/experiment_inputs/ # archived inputs required by old baselines
-├── artifacts/
-│   ├── reference_features/      # frozen formula-feature libraries
-│   ├── cache_migration/         # retained legacy cache artifact
-│   └── experiment_snapshots/    # preserved historical run outputs
+│   └── legacy/                  # retained input datasets
+├── artifacts/                  # precomputed project resources
 ├── preprocessing/               # dataset construction
 ├── scripts/                     # executable research workflows
-├── src/prosee/symbolic/         # paper-facing Python API
-│   ├── configuration.py
-│   ├── data.py
-│   ├── formulas.py
-│   ├── fitting.py
-│   ├── ranking.py
-│   ├── baselines.py
-│   ├── evaluation.py
-│   ├── postprocessing.py
-│   ├── experiments.py
-│   └── core/                    # Python source only
+├── src/prosee/symbolic/         # symbolic-regression package
 ├── tests/symbolic/              # regression tests
-├── results/                     # new experiment outputs, grouped by workflow
-└── outputs/                     # historical results retained in place
+├── results/                     # core result tables and run metadata
+└── outputs/                     # supplementary artifacts and split manifests
 ```
 
-The public modules follow the scientific workflow: configuration, data,
-formula discovery, numerical fitting, evaluation, and experiment orchestration.
+The package supports configuration, data loading, formula discovery, fitting,
+evaluation, and workflow orchestration.
 
 ## Running the pipeline
 
@@ -71,34 +55,39 @@ python scripts/precompute_formula_features_bivariate.py
 python scripts/precompute_formula_features_univariate.py
 ```
 
-## Reproducing archived research runs
+## Running scenarios
 
-The dataset-specific entry points are in `scripts/`: `run_a2g_takeoff_landing.py` runs the
-takeoff/landing experiment 055, `run_a2g_cruise.py` runs cruise experiment
-056, `run_square1.py` runs experiment 058, `run_block1.py` runs experiment
-059, and `run_maritime.py` runs measured-MAT experiment 060. Their historical
-parameters are stored in `configs/experiments/`; by default each uses seeds
-1518–1527 and 40 search iterations. See
-[`docs/reproducible_experiments.md`](docs/reproducible_experiments.md) for run
-options and output locations.
+Run the scenario scripts from the project root, using the environment installed
+above. By default, each script runs ten seeds starting at 1518, for 40 search
+iterations. The required source data must be available at the paths in the
+scenario configuration; see [Data availability](#data-availability).
+
+| Scenario | Command | Input data |
+| --- | --- | --- |
+| A2G takeoff and landing | `python scripts/run_a2g_takeoff_landing.py` | Takeoff and landing CSVs |
+| A2G cruise | `python scripts/run_a2g_cruise.py` | Cruise CSV |
+| Square1 | `python scripts/run_square1.py` | Datasets at 1.4, 28.0, and 3.5 GHz |
+| Block1 | `python scripts/run_block1.py` | Processed class-1 datasets at 1.4, 28.0, and 5.9 GHz |
+| Maritime | `python scripts/run_maritime.py` | Measured MAT data and cruise CSV |
+
+The scripts accept `--seed-count`, `--target-iterations`,
+`--retrain-interval`, and `--n-jobs`; use `--serial-lm` to run fitting
+serially. Scenario results are written under `results/`, with supplementary
+artifacts and split manifests under `outputs/`.
 
 ## Data availability
 
-New runs write under `results/`: dataset experiments go to
-`results/experiments/<scene>/main/`, PySR baselines to
-`results/experiments/<scene>/pysr/`, and the general formula-discovery pipeline
-to `results/formula_discovery/`. Reserved folders for summaries, figures, and
-logs are available for curated exports. Existing files under `outputs/` are
-kept in place and are not moved.
+Scenario runs store core result tables and run summaries under `results/`.
+Supplementary artifacts and split-index manifests are stored under `outputs/`.
 
 Raw source measurements are not included in this project distribution and
 `data/raw/` is ignored by Git. To reproduce workflows that need raw inputs,
 obtain the data from its original provider, place it at the path expected by
 the relevant configuration under `data/raw/`, or update that configuration to
 point to your local copy. Workflows that depend on raw files cannot run until
-those inputs are available. Processed datasets currently present under
-`data/processed/` and `data/legacy/experiment_inputs/` are separate from the
-raw-data distribution policy.
+those inputs are available. Processed datasets under `data/processed/` and
+retained inputs under `data/legacy/` are separate from the raw-data distribution
+policy.
 
 Some processed datasets can be regenerated with the scripts under
 `preprocessing/` once their source data is available. For example,

@@ -23,7 +23,10 @@ import subprocess
 import sys
 import time
 import traceback
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from concurrent.futures import (
+    FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, as_completed, wait,
+)
+from concurrent.futures.process import BrokenProcessPool
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
@@ -247,16 +250,30 @@ def _mode2_initial_pareto_complexity_intervals(
         except (KeyError, TypeError, ValueError, OverflowError, sp.SympifyError):
             return None
 
+    formula_library = list(formula_library)
+    library_complexities = [
+        complexity for row in formula_library
+        if (complexity := row_complexity(row)) is not None
+    ]
     boundaries = sorted({
         complexity for row in pareto_rows
         if (complexity := row_complexity(row)) is not None
     })
     if not boundaries and allow_empty_front:
-        return []
-    library_complexities = [
-        complexity for row in formula_library
-        if (complexity := row_complexity(row)) is not None
-    ]
+        library_max_complexity = max(library_complexities, default=None)
+        if library_max_complexity is None or library_max_complexity <= 0:
+            return []
+        # No accepted zero-constant anchors: keep the entire formula library
+        # eligible for subsequent search in one complexity interval.
+        return [{
+            "lower_complexity": 0,
+            "upper_complexity": library_max_complexity,
+            "formula_count": sum(
+                0 < value <= library_max_complexity
+                for value in library_complexities
+            ),
+            "full_library_fallback": True,
+        }]
     intervals = [
         {
             "lower_complexity": 0,
@@ -276,7 +293,7 @@ def _mode2_initial_pareto_complexity_intervals(
     # is intentionally bounded by the maximum complexity in the complete
     # formula library, rather than by an arbitrary configured maximum.
     library_max_complexity = max(library_complexities, default=None)
-    if (library_max_complexity is not None
+    if (boundaries and library_max_complexity is not None
             and library_max_complexity > boundaries[-1]):
         intervals.append({
             "lower_complexity": boundaries[-1],
@@ -566,6 +583,153 @@ def archive_previous_results(output_dir: Path, history_path: Path) -> Path | Non
     return archive_path
 
 
+_CORE_RESULT_FILENAMES = {
+    "pareto_front.csv",
+    "gp_pareto_front.csv",
+    "pareto_dataset_fits.csv",
+    "gp_pareto_dataset_fits.csv",
+    "validation_pareto_dataset_fits.csv",
+    "validation_results.json",
+    "test_pareto_dataset_fits.csv",
+    "test_results.json",
+    "mode2_hypervolume_by_iteration.csv",
+    "hypervolume_by_iteration.csv",
+    "validation_hypervolume_by_iteration.csv",
+    "test_hypervolume_by_iteration.csv",
+    "validation_raw_hypervolume_by_iteration.csv",
+    "test_raw_hypervolume_by_iteration.csv",
+    "tree_vs_random_comparison.csv",
+    "tree_vs_random_comparison.json",
+    "mode2_hv_reference_parameters.csv",
+    "mode2_hv_reference_parameters.json",
+    "test_comparison.json",
+    "validation_comparison.json",
+}
+
+
+def _auxiliary_output_directory(result_directory: Path) -> Path:
+    """Return the outputs/ mirror for a results/ directory."""
+    result_directory = result_directory.resolve()
+    results_root = (PROJECT_ROOT / "results").resolve()
+    outputs_root = (PROJECT_ROOT / "outputs").resolve()
+    try:
+        relative = result_directory.relative_to(results_root)
+    except ValueError:
+        try:
+            result_directory.relative_to(outputs_root)
+            return result_directory
+        except ValueError:
+            digest = hashlib.sha1(str(result_directory).encode("utf-8")).hexdigest()[:10]
+            relative = Path("custom") / f"{result_directory.name}_{digest}"
+    return outputs_root / relative
+
+
+def _is_core_result_artifact(relative_path: Path) -> bool:
+    """Keep concise result tables and run metadata under results/."""
+    if relative_path.parts and relative_path.parts[0] == "configs":
+        return True
+    if (relative_path.name == "seed_config.json"
+            or relative_path.name.endswith("_config.json")):
+        return True
+    if relative_path.name in _CORE_RESULT_FILENAMES:
+        return True
+    if (relative_path.name.startswith("piecewise_formula_segment_")
+            and relative_path.suffix == ".csv"):
+        return True
+    if relative_path.parts and relative_path.parts[0] == "summary":
+        return relative_path.suffix in {".csv", ".json"}
+    if "cross_seed_formula_summary" in relative_path.parts:
+        return relative_path.suffix in {".csv", ".json", ".md"}
+    if relative_path.name.endswith((
+        "_hv_reference_parameters.csv", "_hv_reference_parameters.json",
+    )):
+        return True
+    if relative_path.name.endswith((
+        "_hypervolume_by_iteration.csv", "_raw_hypervolume_by_iteration.csv",
+    )):
+        return True
+    return False
+
+
+def partition_experiment_artifacts(result_directory: Path) -> Path | None:
+    """Move non-core artifacts from results/ to its mirrored outputs/ tree.
+
+    A run writes to one directory while it is active because aggregation and
+    canonicalization read those artifacts. This function partitions the tree
+    after the run is complete, preserving relative paths for both core and
+    ancillary files.
+    """
+    result_directory = Path(result_directory).resolve()
+    results_root = (PROJECT_ROOT / "results").resolve()
+    try:
+        relative_root = result_directory.relative_to(results_root)
+    except ValueError:
+        return None
+    output_directory = (PROJECT_ROOT / "outputs" / relative_root).resolve()
+    pending = []
+    for source in sorted(result_directory.rglob("*")):
+        if not source.is_file():
+            continue
+        relative = source.relative_to(result_directory)
+        if _is_core_result_artifact(relative):
+            continue
+        destination = output_directory / relative
+        pending.append((source, destination))
+    collisions = [destination for _, destination in pending if destination.exists()]
+    if collisions:
+        stamp = time.strftime("%Y%m%dT%H%M%S")
+        base_directory = output_directory / f"supplementary_run_{stamp}"
+        output_directory = base_directory
+        suffix = 1
+        while any((output_directory / source.relative_to(result_directory)).exists()
+                  for source, _ in pending):
+            output_directory = Path(f"{base_directory}_{suffix}")
+            suffix += 1
+        pending = [
+            (source, output_directory / source.relative_to(result_directory))
+            for source, _ in pending
+        ]
+    for source, destination in pending:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(source), str(destination))
+
+    for directory in sorted(
+        (path for path in result_directory.rglob("*") if path.is_dir()),
+        key=lambda path: len(path.parts), reverse=True,
+    ):
+        try:
+            directory.rmdir()
+        except OSError:
+            pass
+    return output_directory if pending else None
+
+
+def _rewrite_moved_artifact_paths(value: Any, result_directory: Path,
+                                  output_directory: Path) -> Any:
+    """Update serialized paths for files moved into the outputs/ mirror."""
+    if isinstance(value, dict):
+        return {
+            key: _rewrite_moved_artifact_paths(item, result_directory, output_directory)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [
+            _rewrite_moved_artifact_paths(item, result_directory, output_directory)
+            for item in value
+        ]
+    if not isinstance(value, str):
+        return value
+    try:
+        path = Path(value)
+        relative = path.resolve().relative_to(result_directory.resolve())
+    except (OSError, ValueError):
+        return value
+    if path.is_file():
+        return value
+    moved_path = output_directory / relative
+    return str(moved_path) if moved_path.is_file() else value
+
+
 def _apply_pipeline_mode(config: dict, pipeline_mode: int) -> dict:
     """Apply the Mode 3 pipeline configuration."""
     try:
@@ -848,16 +1012,19 @@ def select_precomputed_formula_artifact(config: dict) -> str | Path | None:
 def _mode2_fit_task(task: tuple) -> tuple[list[dict], dict]:
     """Process-pool worker for the iterative surrogate-assisted search."""
     (record, X, y, fitting_config, dataset_groups, segmentation_config,
-     piecewise, seed) = task
+     piecewise, seed, *options) = task
+    retain_attempts = bool(options[0]) if options else True
     rng = np.random.default_rng(int(seed))
     if piecewise:
-        return fit_piecewise_formula(
+        attempts, best = fit_piecewise_formula(
             record, X, y, fitting_config, rng, segmentation_config
         )
-    return fit_formula_per_dataset(
-        record, X, y, fitting_config, rng, dataset_groups,
-        fit_rng=rng,
-    )
+    else:
+        attempts, best = fit_formula_per_dataset(
+            record, X, y, fitting_config, rng, dataset_groups,
+            fit_rng=rng,
+        )
+    return (attempts if retain_attempts else []), best
 
 
 def _parallel_mode2_results(tasks: Sequence[tuple], max_workers: int | None = None):
@@ -868,14 +1035,45 @@ def _parallel_mode2_results(tasks: Sequence[tuple], max_workers: int | None = No
             len(tasks), DEFAULT_LM_MAX_WORKERS,
             max(1, (os.cpu_count() or 2) - 1),
         )
+    memory_guard = tasks[0][3].get("_memory_guard") if tasks else None
     with ProcessPoolExecutor(max_workers=max_workers) as executor:
-        return list(executor.map(_mode2_fit_task, tasks))
+        futures = {
+            executor.submit(_mode2_fit_task, task): index
+            for index, task in enumerate(tasks)
+        }
+        results = [None] * len(tasks)
+        pending = set(futures)
+        try:
+            while pending:
+                done, pending = wait(
+                    pending,
+                    timeout=float((memory_guard or {}).get(
+                        "check_interval_seconds", 2.0)),
+                    return_when=FIRST_COMPLETED,
+                )
+                worker_pids = [
+                    process.pid for process in
+                    (getattr(executor, "_processes", None) or {}).values()
+                    if process.pid is not None
+                ]
+                _raise_if_memory_pressure(
+                    memory_guard, "mode2_formula_pool", worker_pids,
+                )
+                for future in done:
+                    results[futures[future]] = future.result()
+        except MemoryPressureAbort:
+            _terminate_pool_workers(executor)
+            raise
+    return results
 
 
 def _mode2_dataset_fit_task(task: tuple) -> tuple[list[dict], dict]:
     """Fit one Mode 2 formula on one dataset in one worker process."""
     (record, X, y, fitting_config, group, initial_values,
-     initial_perturbation, lm_initializations, global_seed) = task
+     initial_perturbation, lm_initializations, global_seed, *options) = task
+    # Mode 2 consumes only the aggregated best row.  Returning individual
+    # restart records merely serializes them back to the watchdog parent.
+    retain_attempts = bool(options[0]) if options else True
     dataset_name = str(group["name"])
     rng = np.random.default_rng(
         _stable_lm_seed(global_seed, dataset_name, record["id"])
@@ -890,7 +1088,7 @@ def _mode2_dataset_fit_task(task: tuple) -> tuple[list[dict], dict]:
     # given.  This worker handles exactly one dataset, so use a local group
     # index and the corresponding sliced arrays rather than the full payload.
     local_group = dict(group, start=0, end=len(y_part))
-    return fit_formula_per_dataset(
+    attempts, best = fit_formula_per_dataset(
         record, X_part, y_part, fitting_config, rng, [local_group],
         initial_values_by_dataset={dataset_name: initial_values}
         if initial_values else None,
@@ -899,6 +1097,7 @@ def _mode2_dataset_fit_task(task: tuple) -> tuple[list[dict], dict]:
         lm_initializations=lm_initializations,
         fit_rng=rng,
     )
+    return (attempts if retain_attempts else []), best
 
 
 def _combine_mode2_dataset_fits(
@@ -985,14 +1184,276 @@ def _combine_mode2_dataset_fits(
     return all_attempts, _json_value(combined)
 
 
+def _mode2_dataset_task_diagnostic(task: tuple, index: int) -> dict:
+    """Return compact task metadata without serializing formula/data contents."""
+    record, X, y, _fitting_config, group = task[:5]
+    x_array = np.asarray(X)
+    y_array = np.asarray(y)
+    start, end = int(group.get("start", 0)), int(group.get("end", len(y_array)))
+    return {
+        "task_index": int(index),
+        "formula_id": str(record.get("id", "<unknown>")),
+        "dataset_name": str(group.get("name", "<unknown>")),
+        "dataset_rows": max(0, end - start),
+        "X_shape": list(x_array.shape),
+        "X_dtype": str(x_array.dtype),
+        "X_bytes": int(x_array.nbytes),
+        "y_shape": list(y_array.shape),
+        "y_dtype": str(y_array.dtype),
+        "y_bytes": int(y_array.nbytes),
+    }
+
+
+def _mode2_process_memory_diagnostics(pid: int) -> dict:
+    """Read best-effort Linux process and cgroup memory counters."""
+    result = {"pid": int(pid)}
+    status_path = Path(f"/proc/{int(pid)}/status")
+    try:
+        for line in status_path.read_text(encoding="utf-8").splitlines():
+            key, _, value = line.partition(":")
+            if key in {"Name", "State", "VmRSS", "VmHWM", "Threads"}:
+                result[key] = value.strip()
+    except OSError as exc:
+        result["status_read_error"] = str(exc)
+
+    try:
+        meminfo = Path("/proc/meminfo").read_text(encoding="utf-8")
+        for line in meminfo.splitlines():
+            if line.startswith(("MemAvailable:", "MemTotal:")):
+                key, _, value = line.partition(":")
+                result[key] = value.strip()
+    except OSError as exc:
+        result["meminfo_read_error"] = str(exc)
+
+    for filename in ("memory.current", "memory.max", "memory.events"):
+        path = Path("/sys/fs/cgroup") / filename
+        try:
+            result[f"cgroup_{filename.replace('.', '_')}"] = path.read_text(
+                encoding="utf-8"
+            ).strip()
+        except OSError:
+            pass
+    return result
+
+
+class MemoryPressureAbort(RuntimeError):
+    """Raised before memory pressure lets the kernel kill a seed worker."""
+
+    def __init__(self, diagnostics: dict):
+        self.diagnostics = diagnostics
+        super().__init__(
+            "Memory guard aborted this seed: "
+            + json.dumps(diagnostics, ensure_ascii=False, default=str)
+        )
+
+    def __reduce__(self):
+        # ProcessPoolExecutor serializes worker exceptions back to the seed
+        # parent. Preserve structured diagnostics rather than only ``args``.
+        return type(self), (self.diagnostics,)
+
+
+def _memory_guard_settings(config: dict | None) -> dict:
+    """Normalize optional memory-pressure protection settings."""
+    raw = ((config or {}).get("memory_guard", {}) or {})
+    enabled = bool(raw.get("enabled", False))
+    minimum_bytes = int(raw.get("min_available_bytes", 0) or 0)
+    minimum_fraction = float(raw.get("min_available_fraction", 0.0) or 0.0)
+    interval = float(raw.get("check_interval_seconds", 2.0) or 2.0)
+    if minimum_bytes < 0 or not 0.0 <= minimum_fraction <= 1.0 or interval <= 0:
+        raise ValueError(
+            "memory_guard requires non-negative min_available_bytes, "
+            "min_available_fraction in [0, 1], and positive check_interval_seconds"
+        )
+    return {
+        "enabled": enabled,
+        "min_available_bytes": minimum_bytes,
+        "min_available_fraction": minimum_fraction,
+        "check_interval_seconds": interval,
+    }
+
+
+def _memory_guard_snapshot(stage: str, worker_pids: Sequence[int] = ()) -> dict:
+    """Capture memory counters needed to explain a proactive seed abort."""
+    parent = _mode2_process_memory_diagnostics(os.getpid())
+    total_kib = _memory_kib_value(parent.get("MemTotal"))
+    available_kib = _memory_kib_value(parent.get("MemAvailable"))
+    workers = [
+        _mode2_process_memory_diagnostics(pid)
+        for pid in worker_pids if pid is not None
+    ]
+    return {
+        "event": "memory_pressure_abort",
+        "stage": stage,
+        "timestamp_epoch_seconds": time.time(),
+        "parent_pid": os.getpid(),
+        "system_total_bytes": total_kib * 1024 if total_kib is not None else None,
+        "system_available_bytes": available_kib * 1024 if available_kib is not None else None,
+        "parent_memory": parent,
+        "workers": workers,
+    }
+
+
+def _memory_kib_value(value: Any) -> int | None:
+    if value is None:
+        return None
+    match = re.match(r"^\s*(\d+)", str(value))
+    return int(match.group(1)) if match else None
+
+
+def _raise_if_memory_pressure(memory_guard: dict | None, stage: str,
+                              worker_pids: Sequence[int] = ()) -> None:
+    """Abort at a safe boundary when the server can no longer spare memory."""
+    settings = _memory_guard_settings({"memory_guard": memory_guard})
+    if not settings["enabled"]:
+        return
+    snapshot = _memory_guard_snapshot(stage, worker_pids)
+    available = snapshot["system_available_bytes"]
+    total = snapshot["system_total_bytes"]
+    if available is None or total is None:
+        return
+    configured = max(
+        settings["min_available_bytes"],
+        int(total * settings["min_available_fraction"]),
+    )
+    # A finite cgroup cap can be stricter than host MemAvailable.
+    cgroup_current = _memory_kib_value(snapshot["parent_memory"].get("cgroup_memory_current"))
+    cgroup_max = _memory_kib_value(snapshot["parent_memory"].get("cgroup_memory_max"))
+    cgroup_available = None
+    if cgroup_current is not None and cgroup_max is not None:
+        # cgroup values are bytes, unlike /proc/meminfo.
+        cgroup_available = max(0, cgroup_max - cgroup_current)
+    effective_available = min(
+        available,
+        cgroup_available if cgroup_available is not None else available,
+    )
+    snapshot.update(
+        configured_minimum_available_bytes=configured,
+        effective_available_bytes=effective_available,
+        cgroup_available_bytes=cgroup_available,
+        guard_settings=settings,
+    )
+    if effective_available < configured:
+        logging.error("Memory guard trigger: %s", json.dumps(
+            snapshot, ensure_ascii=False, default=str,
+        ))
+        raise MemoryPressureAbort(snapshot)
+
+
+def _terminate_pool_workers(executor) -> None:
+    """Terminate active workers when the guard must release memory promptly."""
+    for process in (getattr(executor, "_processes", None) or {}).values():
+        if process.is_alive():
+            process.terminate()
+    for process in (getattr(executor, "_processes", None) or {}).values():
+        process.join(timeout=2)
+
+
+def _mode2_pool_failure_diagnostics(executor, futures, tasks,
+                                   elapsed_seconds: float) -> dict:
+    """Capture pool worker exits and submitted jobs before executor shutdown."""
+    processes = getattr(executor, "_processes", None) or {}
+    workers = []
+    for process in processes.values():
+        exitcode = process.exitcode
+        worker = {
+            "pid": process.pid,
+            "alive": process.is_alive(),
+            "exitcode": exitcode,
+        }
+        if isinstance(exitcode, int) and exitcode < 0:
+            try:
+                worker["exit_signal"] = signal.Signals(-exitcode).name
+            except ValueError:
+                worker["exit_signal"] = f"signal_{-exitcode}"
+        if process.pid is not None:
+            worker["memory"] = _mode2_process_memory_diagnostics(process.pid)
+        workers.append(worker)
+
+    task_summaries = []
+    for future, index in futures.items():
+        task = tasks[index]
+        task_summaries.append({
+            **_mode2_dataset_task_diagnostic(task, index),
+            "future_state": (
+                "cancelled" if future.cancelled() else
+                "finished" if future.done() else
+                "running" if future.running() else "pending"
+            ),
+        })
+    x = np.asarray(tasks[0][1]) if tasks else np.array([])
+    y = np.asarray(tasks[0][2]) if tasks else np.array([])
+    return {
+        "parent_pid": os.getpid(),
+        "elapsed_seconds_before_failure": round(float(elapsed_seconds), 3),
+        "task_count": len(tasks),
+        "worker_count": len(workers),
+        "configured_worker_limit": getattr(executor, "_max_workers", None),
+        "X_shape": list(x.shape),
+        "X_dtype": str(x.dtype),
+        "X_bytes_per_task": int(x.nbytes),
+        "y_shape": list(y.shape),
+        "y_dtype": str(y.dtype),
+        "y_bytes_per_task": int(y.nbytes),
+        "estimated_input_bytes_across_tasks": int(
+            (x.nbytes + y.nbytes) * len(tasks)
+        ),
+        "parent_memory": _mode2_process_memory_diagnostics(os.getpid()),
+        "workers": workers,
+        "tasks": task_summaries[:100],
+        "tasks_truncated": max(0, len(task_summaries) - 100),
+    }
+
+
 def _parallel_mode2_dataset_results(
     tasks: Sequence[tuple], max_workers: int = 24,
 ) -> list[tuple[list[dict], dict]]:
     """Run Mode 2 formula/dataset jobs with a bounded process pool."""
     if not tasks:
         return []
-    with ProcessPoolExecutor(max_workers=min(max_workers, len(tasks))) as executor:
-        return list(executor.map(_mode2_dataset_fit_task, tasks))
+    task_list = list(tasks)
+    memory_guard = task_list[0][3].get("_memory_guard") if task_list else None
+    pool_started_at = time.monotonic()
+    with ProcessPoolExecutor(
+        max_workers=min(max_workers, len(task_list))
+    ) as executor:
+        futures = {
+            executor.submit(_mode2_dataset_fit_task, task): index
+            for index, task in enumerate(task_list)
+        }
+        results = [None] * len(task_list)
+        try:
+            pending = set(futures)
+            while pending:
+                done, pending = wait(
+                    pending,
+                    timeout=float((memory_guard or {}).get(
+                        "check_interval_seconds", 2.0)),
+                    return_when=FIRST_COMPLETED,
+                )
+                worker_pids = [
+                    process.pid for process in
+                    (getattr(executor, "_processes", None) or {}).values()
+                    if process.pid is not None
+                ]
+                _raise_if_memory_pressure(
+                    memory_guard, "mode2_dataset_pool", worker_pids,
+                )
+                for future in done:
+                    results[futures[future]] = future.result()
+        except BrokenProcessPool:
+            diagnostics = _mode2_pool_failure_diagnostics(
+                executor, futures, task_list,
+                time.monotonic() - pool_started_at,
+            )
+            logging.exception(
+                "Mode 2 dataset ProcessPoolExecutor broke; diagnostics=%s",
+                json.dumps(diagnostics, ensure_ascii=False, default=str),
+            )
+            raise
+        except MemoryPressureAbort:
+            _terminate_pool_workers(executor)
+            raise
+    return results
 
 
 def _mode2_result_row(record: dict, best: dict, *, score: float | None = None,
@@ -1426,22 +1887,19 @@ def run_iterative_surrogate_mode2(
     }
     exact: dict[str, dict] = {}
     exact_by_expression: dict[str, dict] = {}
-    all_attempts: list[dict] = []
-
     def fit_records(selected: Sequence[dict]) -> None:
         selected = [row for row in selected if row["id"] not in exact]
         if not selected:
             return
         tasks = [(
             row, X, y, fitting, dataset_groups, segmentation_config,
-            piecewise_enabled, _stable_lm_seed(seed, "mode2", row["id"]),
+            piecewise_enabled, _stable_lm_seed(seed, "mode2", row["id"]), False,
         ) for row in selected]
         if n_jobs != 1 and len(tasks) > 1:
             results = _parallel_mode2_results(tasks, max_workers=None if n_jobs < 0 else n_jobs)
         else:
             results = [_mode2_fit_task(task) for task in tasks]
-        for record, (attempts, best) in zip(selected, results):
-            all_attempts.extend(attempts)
+        for record, (_attempts, best) in zip(selected, results):
             row = _mode2_result_row(record, best)
             exact[record["id"]] = row
             exact_by_expression[sp.srepr(sp.sympify(record["readable_expression"]))] = row
@@ -1465,7 +1923,6 @@ def run_iterative_surrogate_mode2(
     training_rows = list(exact.values())
     payload["single_best"] = [row for row in training_rows if row["formula_family"] == "single"]
     payload["combination_best"] = [row for row in training_rows if row["formula_family"] == "combination"]
-    payload["single_initializations"] = all_attempts
     payload["metadata"].update(
         mode2="iterative_surrogate_assisted_search",
         mode2_initial_training_counts={"single": fitting_count, "combination": combination_count},
@@ -1491,6 +1948,7 @@ def run_iterative_surrogate_mode2(
         _attempts, best = _mode2_fit_task((
             record, X, y, fitting, dataset_groups, segmentation_config,
             piecewise_enabled, _stable_lm_seed(seed, "mode2-significance", record["id"]),
+            False,
         ))
         row = _mode2_result_row(record, best)
         exact_by_expression[key] = row
@@ -2223,7 +2681,8 @@ def _mode5_callable_worker(result_queue, callable_obj, args, kwargs):
         result_queue.put(("error", f"{type(exc).__name__}: {exc}"))
 
 
-def _run_mode5_callable_with_watchdog(callable_obj, args, kwargs, timeout):
+def _run_mode5_callable_with_watchdog(callable_obj, args, kwargs, timeout,
+                                      memory_guard: dict | None = None):
     """Run one Mode 5 candidate with a parent-enforced wall-clock limit."""
     if timeout is None or float(timeout) <= 0:
         return callable_obj(*args, **kwargs)
@@ -2241,9 +2700,24 @@ def _run_mode5_callable_with_watchdog(callable_obj, args, kwargs, timeout):
     )
     process.start()
     try:
-        try:
-            status, payload = result_queue.get(timeout=float(timeout))
-        except queue.Empty as exc:
+        deadline = time.monotonic() + float(timeout)
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            try:
+                status, payload = result_queue.get(timeout=min(
+                    remaining,
+                    float((memory_guard or {}).get("check_interval_seconds", 2.0)),
+                ))
+                break
+            except queue.Empty:
+                _raise_if_memory_pressure(
+                    memory_guard, "mode5_constant_candidate", [process.pid],
+                )
+        else:  # pragma: no cover - loop exits only through break above
+            status, payload = None, None
+        if 'status' not in locals():
             if process.is_alive():
                 if os.name == "posix":
                     try:
@@ -2258,7 +2732,18 @@ def _run_mode5_callable_with_watchdog(callable_obj, args, kwargs, timeout):
                     process.join()
             raise TimeoutError(
                 f"Mode 5 constant candidates exceeded {float(timeout):g}s and were terminated"
-            ) from exc
+            )
+    except MemoryPressureAbort:
+        if process.is_alive():
+            if os.name == "posix":
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except (OSError, ProcessLookupError):
+                    process.terminate()
+            else:
+                process.terminate()
+            process.join(timeout=5)
+        raise
     finally:
         result_queue.close()
         result_queue.join_thread()
@@ -2345,6 +2830,18 @@ def fit_with_restarts(
         validation_y = cfg.get("_validation_y")
     evaluator = FormulaEvaluator(expr, X, float(cfg.get("max_abs_value", 1e150)),
                                  float(cfg.get("complex_tolerance", 1e-12)))
+    memory_guard = cfg.get("_memory_guard")
+    next_memory_check = [0.0]
+
+    def check_memory_pressure() -> None:
+        if not memory_guard or not memory_guard.get("enabled", False):
+            return
+        now = time.monotonic()
+        if now >= next_memory_check[0]:
+            next_memory_check[0] = now + float(
+                memory_guard.get("check_interval_seconds", 2.0)
+            )
+            _raise_if_memory_pressure(memory_guard, "lm_residual_evaluation")
     restarts = int(
         bfgs_cfg.get("optimizer_nrestarts", 20)
         if optimizer_name == "BFGS" else cfg["lm_initializations"]
@@ -2373,6 +2870,7 @@ def fit_with_restarts(
     ))
     sample_weights = _joint_residual_weights(y, dataset_groups, cfg)
     def residual(params):
+        check_memory_pressure()
         prediction, valid, _ = evaluator(params)
         result = np.full(len(y), penalty, dtype=float)
         result[valid] = prediction[valid] - y[valid]
@@ -2434,7 +2932,6 @@ def fit_with_restarts(
             "optimizer_iterations": 0, "optimizer_within_budget": True,
             "validation_r2": None, "validation_metrics": None,
             "best_validation_r2": None, "best_validation_parameters": None,
-            "validation_history": [],
         }
         try:
             if len(evaluator.params) == 0:
@@ -2451,6 +2948,7 @@ def fit_with_restarts(
                 best_validation_r2 = -math.inf
                 best_validation_parameters = None
                 stale_steps = 0
+                validation_steps = 0
                 bfgs_objective_evaluations = 0
                 bfgs_callback_iterations = 0
                 if validation_X is not None and validation_y is not None:
@@ -2460,18 +2958,15 @@ def fit_with_restarts(
                     )
 
                 def check_bfgs_validation(params):
-                    nonlocal best_validation_r2, best_validation_parameters, stale_steps
+                    nonlocal best_validation_r2, best_validation_parameters
+                    nonlocal stale_steps, validation_steps
                     if val_evaluator is None:
                         return False
                     val_prediction, val_valid, _ = val_evaluator(params)
                     val_r2 = compute_metrics(
                         validation_y, val_prediction, val_valid
                     ).get("r2")
-                    attempt["validation_history"].append({
-                        "step": len(attempt["validation_history"]) + 1,
-                        "r2": val_r2,
-                        "parameters": np.asarray(params, dtype=float).tolist(),
-                    })
+                    validation_steps += 1
                     if val_r2 is not None and val_r2 > best_validation_r2:
                         best_validation_r2 = float(val_r2)
                         best_validation_parameters = np.asarray(
@@ -2547,6 +3042,7 @@ def fit_with_restarts(
                 best_validation_r2 = -math.inf
                 best_validation_parameters = None
                 stale_steps = 0
+                validation_steps = 0
                 if validation_X is not None and validation_y is not None:
                     val_evaluator = FormulaEvaluator(
                         expr, validation_X, float(cfg.get("max_abs_value", 1e150)),
@@ -2554,7 +3050,8 @@ def fit_with_restarts(
                     )
 
                 def residual_with_validation(params):
-                    nonlocal best_validation_r2, best_validation_parameters, stale_steps
+                    nonlocal best_validation_r2, best_validation_parameters
+                    nonlocal stale_steps, validation_steps
                     values = residual(params)
                     if val_evaluator is None:
                         return values
@@ -2562,11 +3059,7 @@ def fit_with_restarts(
                     val_r2 = compute_metrics(
                         validation_y, val_prediction, val_valid
                     ).get("r2")
-                    attempt["validation_history"].append({
-                        "step": len(attempt["validation_history"]) + 1,
-                        "r2": val_r2,
-                        "parameters": np.asarray(params, dtype=float).tolist(),
-                    })
+                    validation_steps += 1
                     if val_r2 is not None and val_r2 > best_validation_r2:
                         best_validation_r2 = float(val_r2)
                         best_validation_parameters = np.asarray(
@@ -2592,7 +3085,7 @@ def fit_with_restarts(
                     optimized = (best_validation_parameters
                                  if best_validation_parameters is not None else initial)
                     optimizer_success, message = True, "validation patience exhausted"
-                    lm_steps = len(attempt["validation_history"])
+                    lm_steps = validation_steps
                 # A normal LM convergence does not imply that its final trial
                 # point is the validation-best point.  The public fit result
                 # must consistently retain the checkpoint selected by the
@@ -2631,6 +3124,8 @@ def fit_with_restarts(
                 attempt["failure_reason"] = "invalid_metrics"
             else:
                 attempt["converged"] = True
+        except MemoryPressureAbort:
+            raise
         except Exception as exc:  # one bad expression must not stop the batch
             attempt["failure_reason"] = f"{type(exc).__name__}: {exc}"
         attempts.append(_json_value(attempt))
@@ -2786,7 +3281,8 @@ def _fit_lm_task(task: tuple) -> tuple[list[dict], dict]:
     processes on Windows as well as forked workers on POSIX.
     """
     (record, X, y, fitting_config, segmentation_config, piecewise,
-     dataset_name, global_seed) = task
+     dataset_name, global_seed, *options) = task
+    retain_attempts = bool(options[0]) if options else True
     rng = np.random.default_rng(
         _stable_lm_seed(global_seed, dataset_name, record["id"])
     )
@@ -2797,13 +3293,15 @@ def _fit_lm_task(task: tuple) -> tuple[list[dict], dict]:
             fitting_config = _fit_config_for_dataset_validation(
                 fitting_config, dataset_name
             )
-        return fit_piecewise_formula(
+        attempts, best = fit_piecewise_formula(
             record, X, y, fitting_config, rng, segmentation_config
         )
-    fitting_config = _fit_config_for_dataset_validation(
-        fitting_config, dataset_name
-    )
-    return fit_with_restarts(record, X, y, fitting_config, rng)
+    else:
+        fitting_config = _fit_config_for_dataset_validation(
+            fitting_config, dataset_name
+        )
+        attempts, best = fit_with_restarts(record, X, y, fitting_config, rng)
+    return (attempts if retain_attempts else []), best
 
 
 def _parallel_lm_results(
@@ -2820,10 +3318,36 @@ def _parallel_lm_results(
             len(tasks), DEFAULT_LM_MAX_WORKERS,
             max(1, (os.cpu_count() or 2) - 1),
         )
+    memory_guard = tasks[0][3].get("_memory_guard") if tasks else None
     with ProcessPoolExecutor(max_workers=max_workers) as executor:
-        # executor.map yields results in task order even when workers finish in
-        # a different order, making persisted JSON/CSV ordering deterministic.
-        return list(executor.map(_fit_lm_task, tasks))
+        futures = {
+            executor.submit(_fit_lm_task, task): index
+            for index, task in enumerate(tasks)
+        }
+        results = [None] * len(tasks)
+        pending = set(futures)
+        try:
+            while pending:
+                done, pending = wait(
+                    pending,
+                    timeout=float((memory_guard or {}).get(
+                        "check_interval_seconds", 2.0)),
+                    return_when=FIRST_COMPLETED,
+                )
+                worker_pids = [
+                    process.pid for process in
+                    (getattr(executor, "_processes", None) or {}).values()
+                    if process.pid is not None
+                ]
+                _raise_if_memory_pressure(
+                    memory_guard, "initial_lm_pool", worker_pids,
+                )
+                for future in done:
+                    results[futures[future]] = future.result()
+        except MemoryPressureAbort:
+            _terminate_pool_workers(executor)
+            raise
+    return results
 
 
 def fit_formula_per_dataset(
@@ -3776,14 +4300,21 @@ def piecewise_prediction_difference(
     right = dataset_rows.get("segment_2")
     if not left or not right:
         return None
+    # When a physical breakpoint prior is configured, evaluate continuity at
+    # that theoretical point.  split_value is only the observed-sample
+    # midpoint used to divide the fitted data and may differ from the prior.
     try:
-        breakpoint = float(fit_result.get("split_value"))
+        breakpoint = float(fit_result.get("split_prior_value"))
     except (TypeError, ValueError):
-        breakpoint = _split_value(X, split_index)
+        try:
+            breakpoint = float(fit_result.get("split_value"))
+        except (TypeError, ValueError):
+            breakpoint = _split_value(X, split_index)
     if not math.isfinite(breakpoint):
         return None
-    # Evaluate both segment fits at the same input point: the midpoint
-    # represented by split_value between the adjacent measured samples.
+    # Evaluate both segment fits at the same configured theoretical
+    # breakpoint, falling back to the fitted sample midpoint when no prior is
+    # available.
     breakpoint_X = np.asarray(X[split_index:split_index + 1], dtype=float).copy()
     breakpoint_X[0, 0] = breakpoint
     values = []
@@ -4317,9 +4848,9 @@ def save_outputs(output_dir: Path, payload: dict) -> None:
     clean.pop("_mode2_initial_constant_state", None)
     piecewise_pairs = [*clean.get("single_best", []), *clean.get("combination_best", [])]
 
-    # Minimal mode intentionally keeps only the training Pareto front and its
-    # per-dataset fits.  Validation/HV artifacts are written by
-    # save_validation_results() and the dedicated HV comparison functions.
+    # Minimal mode initializes the canonical Pareto CSV from the training
+    # front. Validation/test metrics are merged into that file later by
+    # save_validation_results(); dedicated HV artifacts remain separate.
     if minimal:
         _write_csv(output_dir / "pareto_front.csv",
                    clean.get("gp_pareto_front", []))
@@ -4726,20 +5257,16 @@ def save_split_indices(
     data_mode: str | None = None, data_profile: str | None = None,
     split_config: dict | None = None,
 ) -> Path:
-    """Persist the exact train/validation/test source-row indices for a run."""
+    """Persist split indices under the matching outputs/ run directory."""
     output_path = Path(output_directory).resolve()
     output_roots = (
         (PROJECT_ROOT / "results").resolve(),
-        (PROJECT_ROOT / "outputs").resolve(),  # legacy experiment locations
+        (PROJECT_ROOT / "outputs").resolve(),
     )
     relative_output = None
-    for root_index, output_root in enumerate(output_roots):
+    for output_root in output_roots:
         try:
             relative_output = output_path.relative_to(output_root)
-            if root_index == 0:
-                # Keep new results' split manifests separate from legacy
-                # outputs that share the same experiment/run names.
-                relative_output = Path("results") / relative_output
             break
         except ValueError:
             continue
@@ -4820,7 +5347,7 @@ def save_split_indices(
         "split_metadata": _json_value(top_metadata),
         "datasets": _json_value(normalized),
     }
-    split_path = PROJECT_ROOT / "data" / "split" / relative_output / "split_indices.json"
+    split_path = PROJECT_ROOT / "outputs" / "splits" / relative_output / "split_indices.json"
     if shared_experiment_split and split_path.is_file():
         return split_path
     split_path.parent.mkdir(parents=True, exist_ok=True)
@@ -5237,10 +5764,10 @@ def save_validation_results(payload: dict, validation_config: dict,
             },
         })
     cfg = validation_config
-    validation_dir = cfg.get("output_directory", "validation")
-    validation_dir = Path(validation_dir)
-    if not validation_dir.is_absolute():
-        validation_dir = output_dir / validation_dir
+    # Keep evaluation artifacts beside the seed's other results. The
+    # validation/test distinction is carried by filenames, while curves and
+    # plots share the existing hypervolume directory.
+    validation_dir = output_dir
     validation_dir.mkdir(parents=True, exist_ok=True)
     hypervolume_dir = validation_dir / "hypervolume"
     hypervolume_dir.mkdir(parents=True, exist_ok=True)
@@ -5283,13 +5810,13 @@ def save_validation_results(payload: dict, validation_config: dict,
         "per_iteration": hv_rows,
         "history": evaluated_history,
         "files": (
-            {"pareto_front_csv": str(validation_dir / front_name),
+            {"pareto_front_csv": str(output_dir / "pareto_front.csv"),
              "hypervolume_csv": str(validation_dir / hv_name),
              "raw_hypervolume_csv": str(validation_dir / raw_hv_name),
              "hypervolume_fronts_csv": str(validation_dir / hv_fronts_name)}
             if evaluation_label == "test" else (
                 {
-                    "pareto_front_csv": str(validation_dir / front_name),
+                    "pareto_front_csv": str(output_dir / "pareto_front.csv"),
                     "pareto_dataset_fits_csv": str(validation_dir / dataset_fits_name),
                     "hypervolume_csv": str(validation_dir / hv_name),
                     "raw_hypervolume_csv": str(validation_dir / raw_hv_name),
@@ -5299,7 +5826,7 @@ def save_validation_results(payload: dict, validation_config: dict,
                 if evaluation_label == "validation" else {
                 "results_json": str(validation_dir / results_name),
                 "history_json": str(validation_dir / history_name),
-                "pareto_front_csv": str(validation_dir / front_name),
+                "pareto_front_csv": str(output_dir / "pareto_front.csv"),
                 "pareto_dataset_fits_csv": str(validation_dir / dataset_fits_name),
                 "hypervolume_csv": str(validation_dir / hv_name),
                 "raw_hypervolume_csv": str(validation_dir / raw_hv_name),
@@ -5329,6 +5856,9 @@ def save_validation_results(payload: dict, validation_config: dict,
             obsolete_path = validation_dir / obsolete_name
             if obsolete_path.is_file():
                 obsolete_path.unlink()
+    _merge_evaluation_front_into_core(
+        output_dir, evaluation_label, result["final_pareto_front"]
+    )
     _write_csv(validation_dir / front_name, result["final_pareto_front"])
     dataset_fit_rows = []
     for row in result["final_pareto_front"]:
@@ -5420,6 +5950,67 @@ def save_validation_results(payload: dict, validation_config: dict,
     except StopIteration:
         pass
     return result
+
+
+def _merge_evaluation_front_into_core(output_dir: Path, evaluation_label: str,
+                                      evaluated_front: Sequence[dict]) -> Path:
+    """Merge validation/test metrics into the seed's canonical Pareto CSV.
+
+    Training rows remain the canonical records. Evaluation-specific fields are
+    joined by formula_id; evaluation-only rows are retained and tagged with
+    their front membership so no candidate is lost when fronts differ.
+    """
+    core_path = output_dir / "pareto_front.csv"
+    existing_rows = []
+    if core_path.is_file():
+        try:
+            with core_path.open(encoding="utf-8-sig", newline="") as handle:
+                existing_rows = list(csv.DictReader(handle))
+        except (OSError, csv.Error):
+            existing_rows = []
+
+    def row_key(row: dict) -> str:
+        return str(row.get("formula_id") or row.get("expression_key")
+                   or row.get("readable_expression") or "")
+
+    by_key = {row_key(row): row for row in existing_rows if row_key(row)}
+    label_field = "_pareto_front_membership"
+    for row in existing_rows:
+        current = row.get(label_field, "training")
+        try:
+            memberships = json.loads(current) if current.startswith("[") else [current]
+        except (TypeError, json.JSONDecodeError):
+            memberships = ["training"]
+        if "training" not in memberships:
+            memberships.insert(0, "training")
+        row[label_field] = memberships
+
+    for evaluated in evaluated_front:
+        key = row_key(evaluated)
+        if not key:
+            continue
+        target = by_key.get(key)
+        if target is None:
+            target = dict(evaluated)
+            target[label_field] = [evaluation_label]
+            existing_rows.append(target)
+            by_key[key] = target
+            continue
+        for field, value in evaluated.items():
+            if field.startswith(f"{evaluation_label}_"):
+                target[field] = value
+        current = target.get(label_field, ["training"])
+        if isinstance(current, str):
+            try:
+                current = json.loads(current) if current.startswith("[") else [current]
+            except json.JSONDecodeError:
+                current = ["training"]
+        if evaluation_label not in current:
+            current.append(evaluation_label)
+        target[label_field] = current
+
+    _write_csv(core_path, existing_rows)
+    return core_path
 
 
 def save_mode2_validation_comparison(
@@ -6402,7 +6993,7 @@ def run_mode2_surrogate_assisted_search(
                 tasks.append((
                     record, X, y, config["fitting"], group,
                     (initial_values or {}).get(dataset_name), perturbation,
-                    lm_initializations, fit_seed,
+                    lm_initializations, fit_seed, False,
                 ))
             results = _parallel_mode2_dataset_results(
                 tasks, max_workers=24
@@ -6507,7 +7098,7 @@ def run_mode2_surrogate_assisted_search(
             tasks = [(
                 record, X, y, config["fitting"], segmentation_config,
                 piecewise_enabled, str(dataset_groups[0]["name"]),
-                _stable_lm_seed(seed, "mode2", record["id"]),
+                _stable_lm_seed(seed, "mode2", record["id"]), False,
             ) for _index, _rank_row, record in selected_records]
             results = _parallel_lm_results(
                 tasks, max_workers=None if requested_workers < 0 else requested_workers
@@ -6526,7 +7117,7 @@ def run_mode2_surrogate_assisted_search(
                     tasks.append((
                         record, X, y, config["fitting"], group, None, 0.05,
                         lm_initializations,
-                        _stable_lm_seed(seed, "mode2", record["id"]),
+                        _stable_lm_seed(seed, "mode2", record["id"]), False,
                     ))
             results = _parallel_mode2_dataset_results(
                 tasks, max_workers=(
@@ -6581,7 +7172,7 @@ def run_mode2_surrogate_assisted_search(
         if not source_symbols:
             return [baseline], local_checks
         constant_test_timeout = config.get(
-            "mode5_constant_test_timeout_seconds", 210.0
+            "mode5_constant_test_timeout_seconds", 600.0
         )
         try:
             constant_test_timeout = float(constant_test_timeout)
@@ -6598,7 +7189,6 @@ def run_mode2_surrogate_assisted_search(
             if constant_test_timeout > 0 else None
         )
         constant_test_timed_out = False
-
         def initial_values_for(row: dict) -> dict:
             return {
                 item.get("dataset_name", "dataset_1"): dict(zip(
@@ -6607,7 +7197,7 @@ def run_mode2_surrogate_assisted_search(
             }
 
         def fit_stage(candidate_specs: dict, initial_values: dict) -> bool:
-            """Complete one stage before the next stage is built."""
+            """Fit candidates serially until this source formula's deadline."""
             nonlocal exact_fit_count, reserved_fit_count
             jobs = []
             for candidate in candidate_specs.values():
@@ -6621,9 +7211,9 @@ def run_mode2_surrogate_assisted_search(
                     0, max_exact_fits - exact_fit_count - reserved_fit_count)
                 jobs = jobs[:available]
                 reserved_fit_count += len(jobs)
-            # A formula-level deadline requires serial candidate scheduling:
-            # each candidate is isolated in a child process and can therefore
-            # be terminated without leaving a stuck LM thread behind.
+            # All candidate fits for this source formula share one wall-clock
+            # budget. Each candidate runs in a killable child so the deadline
+            # can stop a slow fit without leaving its workers behind.
             timed_out = False
             processed_jobs = 0
             for candidate, values in jobs:
@@ -6640,15 +7230,17 @@ def run_mode2_surrogate_assisted_search(
                          _stable_lm_seed(seed, "mode5", candidate["id"])),
                         {"dataset_parallel": dataset_parallel},
                         remaining,
+                        config["fitting"].get("_memory_guard"),
                     )
                 except TimeoutError:
                     with cache_lock:
                         reserved_fit_count -= 1
-                    processed_jobs += 1
                     timed_out = True
+                    processed_jobs += 1
                     break
                 with cache_lock:
                     reserved_fit_count -= 1
+                    processed_jobs += 1
                     if not has_complete_dataset_fits(row):
                         continue
                     exact_cache[candidate["id"]] = row
@@ -6656,10 +7248,8 @@ def run_mode2_surrogate_assisted_search(
                     fit_cache_by_expression[sp.srepr(sp.sympify(
                         candidate["readable_expression"]))] = row
                     exact_fit_count += 1
-                processed_jobs += 1
             # Release reservations for candidates that were not started after
-            # the deadline.  Completed candidates remain in the normal cache
-            # and are eligible for the existing R²/Pareto selection.
+            # the shared deadline (or could not run within the exact-fit cap).
             remaining_reservations = len(jobs) - processed_jobs
             if timed_out and remaining_reservations:
                 with cache_lock:
@@ -6765,7 +7355,9 @@ def run_mode2_surrogate_assisted_search(
                     continue
                 zero_specs[candidate_id] = make_candidate(
                     candidate_id, expression, "mode5_zero_constant_candidate", changed, zeroed)
-            zero_stage_timed_out = fit_stage(zero_specs, initial_values_for(baseline))
+            zero_stage_timed_out = fit_stage(
+                zero_specs, initial_values_for(baseline)
+            )
             if zero_stage_timed_out:
                 constant_test_timed_out = True
 
@@ -6791,7 +7383,8 @@ def run_mode2_surrogate_assisted_search(
         # These pair-zero fits are always warm-started from the original
         # formula's parameters and judged against its original R².
         second_zero_specs = {}
-        if test_phase == "periodic" and zero_test_enabled and not constant_test_timed_out:
+        if (test_phase == "periodic" and zero_test_enabled
+                and not constant_test_timed_out):
             accepted_single_zero_names = {
                 str(row.get("zeroed_constants", [""])[0])
                 for row in zero_accepted
@@ -6919,11 +7512,6 @@ def run_mode2_surrogate_assisted_search(
                 register_zero_base(zero_base)
             retained.append(zero_base)
         if constant_test_timed_out:
-            # Do not discard completed candidates.  The normal downstream
-            # R²/Pareto logic normally chooses among them.  For a timed-out
-            # source, make the fallback explicit: choose the best completed
-            # result by the same primary R² metric, with the original
-            # baseline always included as a safe fallback.
             completed_rows = [
                 row for row in [baseline, *retained]
                 if row is not None and _mode2_mean_r2(row) is not None
@@ -6933,9 +7521,9 @@ def run_mode2_surrogate_assisted_search(
                     completed_rows,
                     key=lambda row: (
                         float(_mode2_mean_r2(row)),
-                        -float(formula_complexity(
-                            sp.sympify(row.get("readable_expression", "0"))
-                        )),
+                        -float(formula_complexity(sp.sympify(
+                            row.get("readable_expression", "0")
+                        ))),
                     ),
                 )]
             local_checks.append({
@@ -7450,6 +8038,10 @@ def run_mode2_surrogate_assisted_search(
         )
     )
     payload["metadata"]["complexity_layer_basis"] = (
+        "full_formula_library_fallback"
+        if initial_complexity_intervals
+        and initial_complexity_intervals[0].get("full_library_fallback")
+        else
         "mode5_min_complexity_post_zeroing"
         if (mode5_retrain_enabled
             or config.get("periodic_constant_significance_experiment_mode") == 5)
@@ -7498,7 +8090,16 @@ def run_mode2_surrogate_assisted_search(
         )
 
     print(f"{mode_label} Initial Top-K Pareto formula-library counts in adjacent complexity intervals ((lower, upper]):", flush=True)
-    if initial_complexity_intervals:
+    if (initial_complexity_intervals
+            and initial_complexity_intervals[0].get("full_library_fallback")):
+        interval = initial_complexity_intervals[0]
+        print(
+            "  No accepted zero-constant complexity anchors; using the full "
+            f"formula-library interval (0, {interval['upper_complexity']}]: "
+            f"{interval['formula_count']} formulas.",
+            flush=True,
+        )
+    elif initial_complexity_intervals:
         for interval in initial_complexity_intervals:
             print(
                 f"  ({interval['lower_complexity']}, "
@@ -8357,18 +8958,27 @@ def _next_mode4_experiment_directory(
     """Allocate the next monotonic directory for a Mode 4/5 experiment."""
     output_root.mkdir(parents=True, exist_ok=True)
     used = []
+    output_roots = [output_root]
+    results_root = (PROJECT_ROOT / "results").resolve()
+    try:
+        relative_root = output_root.resolve().relative_to(results_root)
+    except ValueError:
+        pass
+    else:
+        output_roots.append((PROJECT_ROOT / "outputs" / relative_root).resolve())
     patterns = [f"{prefix}_*"]
     # Continue the sequence after directories created by older versions that
     # included the pipeline mode in the experiment directory name.
     if prefix == "experiment":
         patterns.extend(f"mode{mode}_experiment_*" for mode in (4, 5, 6))
-    for pattern in patterns:
-        for path in output_root.glob(pattern):
-            if not path.is_dir():
-                continue
-            suffix = path.name.rsplit("_", 1)[-1]
-            if suffix.isdigit():
-                used.append(int(suffix))
+    for candidate_root in output_roots:
+        for pattern in patterns:
+            for path in candidate_root.glob(pattern):
+                if not path.is_dir():
+                    continue
+                suffix = path.name.rsplit("_", 1)[-1]
+                if suffix.isdigit():
+                    used.append(int(suffix))
     number = max(used, default=0) + 1
     while True:
         candidate = output_root / f"{prefix}_{number:03d}"
@@ -8410,8 +9020,8 @@ def _load_legacy_mode4_seed_completion(
 ) -> dict | None:
     """Recover completion state from pre-marker Mode 5/6 artifacts."""
     front_path = _existing_artifact_path(seed_directory, "pareto_front.csv")
-    validation_path = seed_directory / "validation" / "validation_results.json"
-    test_path = seed_directory / "test" / "test_results.json"
+    validation_path = seed_directory / "validation_results.json"
+    test_path = seed_directory / "test_results.json"
     if not (front_path.is_file() and validation_path.is_file() and test_path.is_file()):
         return None
     try:
@@ -8645,7 +9255,7 @@ def _refresh_mode5_repeated_structure_bubbles(
             "completed_seed_count": len(seed_directories),
             "outputs": {}, "plots": {},
             "rule": {
-                "source_relative_path": "test/test_pareto_front.csv",
+                "source_relative_path": "test_pareto_front.csv",
                 "repeat_definition": "same canonical structure occurs in at least two distinct seeds",
                 "canonicalization": "SymPy canonical tree; alpha-rename fitted a/c/p parameters, cconst_product/cconst_output placeholders, and floating literals; preserve integer literals",
                 "bubble_area_rule": "area = 72 points^2 * distinct seed frequency",
@@ -8871,15 +9481,15 @@ def _mode4_summary_rows(payload: dict, seed: int, output_dir: Path) -> tuple[lis
     valid_complexity = [float(row["complexity"]) for row in front_rows
                         if row.get("complexity") is not None]
     validation_result = {}
-    validation_path = output_dir / "validation" / "validation_results.json"
+    validation_path = output_dir / "validation_results.json"
     if validation_path.is_file():
         try:
             validation_result = json.loads(validation_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             validation_result = {}
     else:
-        front_path = output_dir / "validation" / "validation_pareto_front.csv"
-        hv_path = output_dir / "validation" / "hypervolume" / "validation_hypervolume_by_iteration.csv"
+        front_path = output_dir / "validation_pareto_front.csv"
+        hv_path = output_dir / "hypervolume" / "validation_hypervolume_by_iteration.csv"
         try:
             with front_path.open(encoding="utf-8-sig", newline="") as handle:
                 validation_result["final_pareto_front"] = list(csv.DictReader(handle))
@@ -9010,7 +9620,16 @@ def _run_mode5_independent_segment_seed(
         child_data["target"] = "path_loss"
         child_data.pop("csv_files", None)
         child_data["split"] = dict(child_data.get("split", {}))
-        child_data["split"]["seed"] = int(seed_config.get("seed", 0)) + index
+        # An explicit data.split.seed is the fixed split requested by the
+        # experiment configuration and must be shared across independent
+        # segments and main-model seeds. Preserve the historical per-segment
+        # fallback only when no split seed was configured.
+        configured_split_seed = child_data["split"].get("seed")
+        child_data["split"]["seed"] = (
+            int(configured_split_seed)
+            if configured_split_seed is not None
+            else int(seed_config.get("seed", 0)) + index
+        )
         child_config["output"] = {
             **child_config.get("output", {}),
             "directory": str(segment_directory),
@@ -9115,8 +9734,8 @@ def _run_mode5_shared_structure_seed(
     payload.setdefault("metadata", {})["mode5_method"] = "shared_structure_different_parameters"
     payload["metadata"]["continuity_objective"] = "predicted_segment_difference"
     payload["metadata"]["continuity_metric_definition"] = (
-        "abs(prediction_right_formula_at_breakpoint - "
-        "prediction_left_formula_at_breakpoint)"
+        "abs(prediction_right_formula_at_theoretical_breakpoint - "
+        "prediction_left_formula_at_theoretical_breakpoint)"
     )
     payload["metadata"]["formula_structure_shared"] = True
     payload["metadata"]["segment_parameters_shared"] = False
@@ -9149,17 +9768,17 @@ def _mode4_unified_hypervolume_records(
         for method in ("tree_model", "random_permutation"):
             branch = (seed_directory if method == "tree_model"
                       else seed_directory / "mode2_random_permutation_ablation")
-            history_path = branch / evaluation_label / (
+            history_path = branch / (
                 f"{evaluation_label}_history.json"
             )
-            compact_front_path = branch / evaluation_label / "hypervolume" / (
+            compact_front_path = branch / "hypervolume" / (
                 f"{evaluation_label}_hypervolume_fronts_by_iteration.csv"
             )
             if not history_path.is_file():
-                curve_path = branch / evaluation_label / "hypervolume" / (
+                curve_path = branch / "hypervolume" / (
                     f"{evaluation_label}_hypervolume_by_iteration.csv"
                 )
-                front_path = branch / evaluation_label / (
+                front_path = branch / (
                     f"{evaluation_label}_pareto_front.csv"
                 )
                 try:
@@ -9302,7 +9921,7 @@ def _mode4_unified_hypervolume_records(
         # normalization.  This changes only HV fields and plotting metadata.
         branch = (seed_directory if method == "tree_model"
                   else seed_directory / "mode2_random_permutation_ablation")
-        results_path = branch / evaluation_label / (
+        results_path = branch / (
             f"{evaluation_label}_results.json"
         )
         if results_path.is_file():
@@ -9323,7 +9942,7 @@ def _mode4_unified_hypervolume_records(
             except (OSError, json.JSONDecodeError):
                 pass
         _write_csv(
-            branch / evaluation_label / "hypervolume" / (
+            branch / "hypervolume" / (
                 f"{evaluation_label}_hypervolume_by_iteration.csv"
             ),
             method_rows,
@@ -9353,7 +9972,7 @@ def _mode4_unified_hypervolume_records(
                 axis.legend(fontsize=13, loc="upper left", framealpha=1.0)
             figure.tight_layout()
             figure.savefig(
-                branch / evaluation_label / "hypervolume" / (
+                branch / "hypervolume" / (
                     f"{evaluation_label}_hypervolume_by_iteration.png"
                 ), dpi=220,
             )
@@ -9394,7 +10013,7 @@ def _mode4_unified_hypervolume_records(
              if key not in {"seed_directory"}}
             for row in seed_rows
         ]
-        comparison_dir = seed_directory / evaluation_label / "hypervolume"
+        comparison_dir = seed_directory / "hypervolume"
         comparison_dir.mkdir(parents=True, exist_ok=True)
         comparison_path = comparison_dir / f"{evaluation_label}_comparison.json"
         comparison = {}
@@ -9683,7 +10302,7 @@ def _mode4_plot_validation_test_side_by_side(
     for seed_directory in seed_directories:
         comparisons = {}
         for evaluation_label in ("validation", "test"):
-            path = seed_directory / evaluation_label / "hypervolume" / f"{evaluation_label}_comparison.json"
+            path = seed_directory / "hypervolume" / f"{evaluation_label}_comparison.json"
             if not path.is_file():
                 continue
             try:
@@ -9929,6 +10548,25 @@ def run_mode4_paper_experiment(
                 "seed": seed,
                 "history": seed_history,
             })
+        except MemoryPressureAbort as exc:
+            diagnostics_path = seed_dir / "memory_pressure_abort.json"
+            diagnostics_path.parent.mkdir(parents=True, exist_ok=True)
+            diagnostics_path.write_text(
+                json.dumps(exc.diagnostics, ensure_ascii=False, indent=2,
+                           default=str),
+                encoding="utf-8",
+            )
+            logging.error(
+                "%s seed=%s aborted by memory guard; diagnostics=%s",
+                mode_label, seed, diagnostics_path,
+            )
+            front_rows = []
+            summary = {
+                "seed": int(seed), "output_directory": str(seed_dir),
+                "pareto_front_size": 0, "run_completed": False,
+                "status": "aborted_memory_pressure", "error": str(exc),
+                "memory_pressure_diagnostics": str(diagnostics_path),
+            }
         except Exception as exc:
             logging.exception("%s seed=%s run failed", mode_label, seed)
             front_rows = []
@@ -10201,12 +10839,12 @@ def run_mode4_paper_experiment(
     main_front_paths = []
     for seed_directory in experiment_dir.glob("seed_[0-9][0-9][0-9]"):
         main_front_paths.extend((
-            seed_directory / "test" / "test_pareto_front.csv",
-            seed_directory / "shared_structure_fitting" / "test" / "test_pareto_front.csv",
-            seed_directory / "independent_segment_fitting" / "segment_1" / "test" / "test_pareto_front.csv",
-            seed_directory / "independent_segment_fitting" / "segment_2" / "test" / "test_pareto_front.csv",
-            seed_directory / "segment_1" / "test" / "test_pareto_front.csv",
-            seed_directory / "segment_2" / "test" / "test_pareto_front.csv",
+            seed_directory / "test_pareto_front.csv",
+            seed_directory / "shared_structure_fitting" / "test_pareto_front.csv",
+            seed_directory / "independent_segment_fitting" / "segment_1" / "test_pareto_front.csv",
+            seed_directory / "independent_segment_fitting" / "segment_2" / "test_pareto_front.csv",
+            seed_directory / "segment_1" / "test_pareto_front.csv",
+            seed_directory / "segment_2" / "test_pareto_front.csv",
         ))
     if any(path.is_file() for path in main_front_paths):
         print("\nGenerating main-model canonicalized results...", flush=True)
@@ -10226,11 +10864,19 @@ def run_mode4_paper_experiment(
 
     summary_path = summary_dir / f"{mode_prefix}_experiment_summary.json"
     result["summary_json"] = str(summary_path)
+    auxiliary_directory = partition_experiment_artifacts(experiment_dir)
+    if auxiliary_directory is not None:
+        result = _rewrite_moved_artifact_paths(
+            result, experiment_dir, auxiliary_directory
+        )
+        result["auxiliary_output_directory"] = str(auxiliary_directory)
     summary_path.write_text(
         json.dumps(_json_value(result), ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    print(f"\nExperiment complete: {experiment_dir}", flush=True)
+    print(f"\nCore results saved to: {experiment_dir}", flush=True)
+    if auxiliary_directory is not None:
+        print(f"Supplementary outputs saved to: {auxiliary_directory}", flush=True)
     return result
 
 
@@ -10262,6 +10908,11 @@ def run(
     if int(pipeline_mode) in (5, 6):
         pipeline_mode = 3
     config = load_config(config_path, pipeline_mode=pipeline_mode)
+    memory_guard = _memory_guard_settings(config)
+    # This runtime-only entry follows fitting work into child processes so
+    # long LM calls can stop before the operating system kills a worker.
+    config.setdefault("fitting", {})["_memory_guard"] = memory_guard
+    _raise_if_memory_pressure(memory_guard, "seed_run_start")
     if validation_enabled is not None:
         if not validation_enabled:
             raise ValueError("Validation is required and cannot be disabled")
@@ -10342,6 +10993,20 @@ def run(
     legacy_history_path = output_dir / "dimensionless_formula_results.json"
     if not history_path.is_file() and legacy_history_path.is_file():
         history_path = legacy_history_path
+    if not history_path.is_file():
+        auxiliary_dir = _auxiliary_output_directory(output_dir)
+        candidates = [
+            auxiliary_dir / "formula_discovery_results.json",
+            auxiliary_dir / "dimensionless_formula_results.json",
+        ]
+        for run_directory in auxiliary_dir.glob("supplementary_run_*"):
+            candidates.extend((
+                run_directory / "formula_discovery_results.json",
+                run_directory / "dimensionless_formula_results.json",
+            ))
+        existing_candidates = [path for path in candidates if path.is_file()]
+        if existing_candidates:
+            history_path = max(existing_candidates, key=lambda path: path.stat().st_mtime)
     if fit_mode == "reuse_history" and config.get("stage", "all") != "generate":
         if not history_path.is_file():
             raise FileNotFoundError(
@@ -10350,6 +11015,7 @@ def run(
         history_payload = json.loads(history_path.read_text(encoding="utf-8"))
     archived_history_path = archive_previous_results(output_dir, history_path)
     X, y, feature_names, dataset_groups = load_configured_data(data_cfg)
+    _raise_if_memory_pressure(memory_guard, "data_loaded")
     mode2_binary_constraint = _mode2_requires_binary_formula(
         config, pipeline_mode, feature_count=X.shape[1]
     )
@@ -10394,7 +11060,6 @@ def run(
         )
     validation_config = config.setdefault("validation", {})
     validation_config.setdefault("enabled", True)
-    validation_config.setdefault("output_directory", "validation")
     logging.info(
         "Automatic data split: train=%d, validation=%d, test=%d; random seed=%d",
         len(y), len(validation_y), len(test_data[1]), int(seed),
@@ -10438,6 +11103,7 @@ def run(
     formula_artifact = load_precomputed_formula_artifact(
         precomputed_formula_artifact, config, X.shape[1]
     )
+    _raise_if_memory_pressure(memory_guard, "formula_artifact_loaded")
     bases = formula_artifact["bases"]
     candidates = list(formula_artifact["single_candidates"])
     combinations = list(formula_artifact["binary_combinations"])
@@ -10508,7 +11174,6 @@ def run(
         "gp_metadata": {"enabled": False},
     }
     if history_payload is not None:
-        payload["single_initializations"] = history_payload.get("single_initializations", [])
         payload["single_best"] = history_payload.get("single_best", [])
         payload["combination_best"] = history_payload.get("combination_best", [])
         payload["mode2_exact_fit_cache"] = history_payload.get(
@@ -10673,6 +11338,7 @@ def run(
             tasks = [(
                 record, X_part, y_part, group_fitting_config,
                 segmentation_config, piecewise_enabled, dataset_name, seed,
+                False,
             ) for record, _is_combination in fit_queue]
             parallel_results = _parallel_lm_results(
                 tasks, max_workers=None if n_jobs < 0 else n_jobs
@@ -10695,8 +11361,6 @@ def run(
                 attempts, best = fit_with_restarts(
                     record, X_part, y_part, group_fitting_config, np_rng
                 )
-            for attempt in attempts:
-                attempt.update(dataset_name=dataset_name, dataset_path=group.get("path"))
             if is_realdata_mat and piecewise_enabled and best.get("piecewise"):
                 # Keep the two independently validation-selected segment fits
                 # as the formula-level result.  Wrapping them as one ordinary
@@ -10733,7 +11397,6 @@ def run(
                     joint_r2=best.get("r2"),
                     constants_shared_across_datasets=False,
                 )
-            payload["single_initializations"].extend(attempts)
             if is_combination:
                 payload["combination_best"].append({**formula_record(
                     sp.sympify(record["readable_expression"]),
@@ -11395,7 +12058,6 @@ def run(
                 hv_bounds=shared_hv_bounds,
             )
         test_config = copy.deepcopy(validation_config)
-        test_config["output_directory"] = "test"
         test_result = save_validation_results(
             payload, test_config, test_data[0], test_data[1], test_data[3],
             dataset_groups, config["fitting"], output_dir,
@@ -11585,7 +12247,26 @@ def run(
             f"formulas used: training set {initial_count} + "
             f"subsequent formulas {later_count} = total {total_count}"
         )
-    logging.info("Results saved to %s", output_dir)
+    auxiliary_directory = None
+    if not _allow_single_mode4:
+        auxiliary_directory = partition_experiment_artifacts(output_dir)
+        if auxiliary_directory is not None:
+            payload.setdefault("metadata", {})[
+                "auxiliary_output_directory"
+            ] = str(auxiliary_directory)
+            saved_payload = auxiliary_directory / "formula_discovery_results.json"
+            if saved_payload.is_file():
+                saved = json.loads(saved_payload.read_text(encoding="utf-8"))
+                saved.setdefault("metadata", {})[
+                    "auxiliary_output_directory"
+                ] = str(auxiliary_directory)
+                saved_payload.write_text(
+                    json.dumps(_json_value(saved), ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
+    logging.info("Core results saved to %s", output_dir)
+    if auxiliary_directory is not None:
+        logging.info("Supplementary artifacts saved to %s", auxiliary_directory)
     return payload
 
 

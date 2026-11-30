@@ -1,0 +1,537 @@
+{
+  "experiment": "mode5_10seed_experiment",
+  "seed_count": 10,
+  "seeds": [
+    1518,
+    1519,
+    1520,
+    1521,
+    1522,
+    1523,
+    1524,
+    1525,
+    1526,
+    1527
+  ],
+  "experiment_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007",
+  "seed_directories": [
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_001",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_002",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_003",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_004",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_005",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_006",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_007",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_008",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_009",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_010"
+  ],
+  "seed_summary_csv": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/summary/mode5_seed_summary.csv",
+  "pareto_fronts_csv": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/summary/mode5_pareto_fronts.csv",
+  "per_seed": [
+    {
+      "seed": 1518,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_001",
+      "pareto_front_size": 8,
+      "best_mean_r2": 0.5646446999896868,
+      "minimum_complexity": 14.0,
+      "final_hypervolume": "0.6773382810839211",
+      "best_validation_mean_r2": 0.7935967623108446,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1519,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_002",
+      "pareto_front_size": 14,
+      "best_mean_r2": 0.5768831279097979,
+      "minimum_complexity": 12.0,
+      "final_hypervolume": "0.5040521701376759",
+      "best_validation_mean_r2": 0.7913333389018264,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1520,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_003",
+      "pareto_front_size": 17,
+      "best_mean_r2": 0.5827060110229939,
+      "minimum_complexity": 14.0,
+      "final_hypervolume": "0.3084779020791648",
+      "best_validation_mean_r2": 0.7831548001092992,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1521,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_004",
+      "pareto_front_size": 5,
+      "best_mean_r2": 0.577860901285171,
+      "minimum_complexity": 13.0,
+      "final_hypervolume": "0.5837161957342039",
+      "best_validation_mean_r2": 0.7917695309600608,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1522,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_005",
+      "pareto_front_size": 8,
+      "best_mean_r2": 0.5678366775484416,
+      "minimum_complexity": 13.0,
+      "final_hypervolume": "0.6288937756947155",
+      "best_validation_mean_r2": 0.7713285744571021,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1523,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_006",
+      "pareto_front_size": 9,
+      "best_mean_r2": 0.5596058825522122,
+      "minimum_complexity": 14.0,
+      "final_hypervolume": "0.13392431339218397",
+      "best_validation_mean_r2": 0.8049620619769811,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1524,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_007",
+      "pareto_front_size": 11,
+      "best_mean_r2": 0.5617199174455392,
+      "minimum_complexity": 12.0,
+      "final_hypervolume": "0.4346105077682571",
+      "best_validation_mean_r2": 0.7811134760648867,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1525,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_008",
+      "pareto_front_size": 11,
+      "best_mean_r2": 0.5832498200044546,
+      "minimum_complexity": 12.0,
+      "final_hypervolume": "0.3808957671311217",
+      "best_validation_mean_r2": 0.7936046135756069,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1526,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_009",
+      "pareto_front_size": 5,
+      "best_mean_r2": 0.5550260842216943,
+      "minimum_complexity": 12.0,
+      "final_hypervolume": "0.2950116591912768",
+      "best_validation_mean_r2": 0.7832586664289969,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1527,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/seed_010",
+      "pareto_front_size": 10,
+      "best_mean_r2": 0.5507464595855878,
+      "minimum_complexity": 15.0,
+      "final_hypervolume": "0.49686625831536557",
+      "best_validation_mean_r2": 0.7983936382070068,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    }
+  ],
+  "aggregate": {
+    "best_mean_r2": {
+      "count": 10,
+      "mean": 0.5680279581565578,
+      "std": 0.011605342610022489,
+      "min": 0.5507464595855878,
+      "max": 0.5832498200044546,
+      "ci95_half_width": 0.007193065872157764
+    },
+    "best_validation_mean_r2": {
+      "count": 10,
+      "mean": 0.7892515462992612,
+      "std": 0.009657745201765693,
+      "min": 0.7713285744571021,
+      "max": 0.8049620619769811,
+      "ci95_half_width": 0.005985932492231833
+    },
+    "pysr_best_validation_mean_r2": {
+      "count": 0,
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null,
+      "ci95_half_width": null
+    },
+    "pysr_best_test_mean_r2": {
+      "count": 0,
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null,
+      "ci95_half_width": null
+    },
+    "minimum_complexity": {
+      "count": 10,
+      "mean": 13.1,
+      "std": 1.1005049346146119,
+      "min": 12.0,
+      "max": 15.0,
+      "ci95_half_width": 0.6821000252488226
+    },
+    "final_hypervolume": {
+      "count": 10,
+      "mean": 0.4443786830527886,
+      "std": 0.16843520032466838,
+      "min": 0.13392431339218397,
+      "max": 0.6773382810839211,
+      "ci95_half_width": 0.10439721874984617
+    },
+    "pareto_front_size": {
+      "count": 10,
+      "mean": 9.8,
+      "std": 3.73571352696584,
+      "min": 5.0,
+      "max": 17.0,
+      "ci95_half_width": 2.315419232498128
+    },
+    "iterations": {
+      "count": 10,
+      "mean": 40.0,
+      "std": 0.0,
+      "min": 40.0,
+      "max": 40.0,
+      "ci95_half_width": 0.0
+    }
+  },
+  "tree_random_hypervolume": {
+    "enabled": true,
+    "pysr_visual_comparison_enabled": false,
+    "pysr_visualization_type": null,
+    "evaluation_label": "validation",
+    "source_seed_count": 20,
+    "source_comparison_files": [
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_001/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_001/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_002/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_002/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_003/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_003/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_004/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_004/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_005/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_005/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_006/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_006/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_007/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_007/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_008/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_008/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_009/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_009/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_010/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_010/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv"
+    ],
+    "normalization_scope": "mode4_experiment_all_iterations_all_seeds_tree_and_random_methods",
+    "normalization_bounds": {
+      "validation_mean_r2": {
+        "min": 0.670374435087516,
+        "max": 0.8049620619769811
+      },
+      "validation_r2_std": {
+        "min": 0.0023656830619595004,
+        "max": 0.1363320055014549
+      },
+      "complexity": {
+        "min": 12.0,
+        "max": 34.0
+      }
+    },
+    "zero_span_objectives": [],
+    "hv_reference_parameters": {
+      "evaluation": "validation",
+      "objective_order": [
+        "validation_mean_r2",
+        "validation_r2_std",
+        "complexity"
+      ],
+      "directions": {
+        "validation_mean_r2": "maximize",
+        "validation_r2_std": "minimize",
+        "complexity": "minimize"
+      },
+      "empirical_bounds": {
+        "validation_mean_r2": {
+          "min": 0.670374435087516,
+          "max": 0.8049620619769811
+        },
+        "validation_r2_std": {
+          "min": 0.0023656830619595004,
+          "max": 0.1363320055014549
+        },
+        "complexity": {
+          "min": 12.0,
+          "max": 34.0
+        }
+      },
+      "raw_reference": {
+        "validation_mean_r2": 0.670374435087516,
+        "validation_r2_std": 0.1363320055014549,
+        "complexity": 34.0
+      },
+      "normalized_reference": {
+        "validation_mean_r2": 0.0,
+        "validation_r2_std": 0.0,
+        "complexity": 0.0
+      },
+      "zero_span_objectives": [],
+      "normalization_scope": "mode4_experiment_all_iterations_all_seeds_tree_and_random_methods",
+      "json_file": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/summary/tree_vs_random_validation_hv_reference_parameters.json",
+      "csv_file": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/summary/tree_vs_random_validation_hv_reference_parameters.csv"
+    },
+    "csv": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/summary/hypervolume/tree_vs_random_validation_hypervolume_by_iteration.csv",
+    "plot": "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/summary/hypervolume/tree_vs_random_validation_hypervolume_by_iteration.png"
+  },
+  "tree_random_test_hypervolume": {
+    "enabled": true,
+    "pysr_visual_comparison_enabled": false,
+    "pysr_visualization_type": null,
+    "evaluation_label": "test",
+    "source_seed_count": 20,
+    "source_comparison_files": [
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_001/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_001/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_002/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_002/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_003/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_003/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_004/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_004/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_005/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_005/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_006/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_006/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_007/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_007/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_008/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_008/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_009/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_009/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_010/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/seed_010/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv"
+    ],
+    "normalization_scope": "mode4_experiment_all_iterations_all_seeds_tree_and_random_methods",
+    "normalization_bounds": {
+      "test_mean_r2": {
+        "min": 0.101968173439696,
+        "max": 0.7675187653818494
+      },
+      "test_r2_std": {
+        "min": 0.00667089101720858,
+        "max": 0.7942245616061798
+      },
+      "complexity": {
+        "min": 12.0,
+        "max": 34.0
+      }
+    },
+    "zero_span_objectives": [],
+    "hv_reference_parameters": {
+      "evaluation": "test",
+      "objective_order": [
+        "test_mean_r2",
+        "test_r2_std",
+        "complexity"
+      ],
+      "directions": {
+        "test_mean_r2": "maximize",
+        "test_r2_std": "minimize",
+        "complexity": "minimize"
+      },
+      "empirical_bounds": {
+        "test_mean_r2": {
+          "min": 0.101968173439696,
+          "max": 0.7675187653818494
+        },
+        "test_r2_std": {
+          "min": 0.00667089101720858,
+          "max": 0.7942245616061798
+        },
+        "complexity": {
+          "min": 12.0,
+          "max": 34.0
+        }
+      },
+      "raw_reference": {
+        "test_mean_r2": 0.101968173439696,
+        "test_r2_std": 0.7942245616061798,
+        "complexity": 34.0
+      },
+      "normalized_reference": {
+        "test_mean_r2": 0.0,
+        "test_r2_std": 0.0,
+        "complexity": 0.0
+      },
+      "zero_span_objectives": [],
+      "normalization_scope": "mode4_experiment_all_iterations_all_seeds_tree_and_random_methods",
+      "json_file": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/summary/tree_vs_random_test_hv_reference_parameters.json",
+      "csv_file": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/summary/tree_vs_random_test_hv_reference_parameters.csv"
+    },
+    "csv": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/summary/hypervolume/tree_vs_random_test_hypervolume_by_iteration.csv",
+    "plot": "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/summary/hypervolume/tree_vs_random_test_hypervolume_by_iteration.png"
+  },
+  "canonicalized_results": {
+    "experiment_directory": "/home/lwj/ProSEE/results/experiments/a2g_takeoff_landing/main/experiment_007",
+    "data_mode": "csv",
+    "outputs": {
+      "main_model": {
+        "source_relative_path": "test_pareto_front.csv",
+        "repeated_structure_count": 15,
+        "result_count": 98,
+        "missing_seed_files": [],
+        "csv": "/home/lwj/ProSEE/results/experiments/a2g_takeoff_landing/main/experiment_007/cross_seed_formula_summary/main/main_model_repeated_structures.csv",
+        "all_results_csv": "/home/lwj/ProSEE/results/experiments/a2g_takeoff_landing/main/experiment_007/cross_seed_formula_summary/main/main_model_all_results.csv"
+      }
+    },
+    "rule": {
+      "model_scope": "main",
+      "files": "only the requested Main-model or PySR result routes are read",
+      "operand_order": "sort Add/Mul children only; preserve Pow and function argument order",
+      "parameter_symbols": "aN, cN[_left|_right], pN, cconst_product_N[_left|_right], and cconst_output_N[_left|_right] alpha-renamed C1, C2, ... left-to-right; explicit product signs are absorbed into a free parameter",
+      "floating_literals": "main-model floating literals and every PySR numeric literal (including integers) are alpha-renamed C1, C2, ...; each PySR literal occurrence gets a distinct parameter before canonicalization",
+      "pysr_template_rows": "only the expression after f= is canonicalized; trailing fitted parameter vectors are treated as metadata",
+      "readable_expression_format": "SymPy-like infix expression using normalized parameter names",
+      "integer_literals": "preserved unless they are standalone additive constants absorbed into a variable log",
+      "log_quotients": "log(Abs(1/expr)) becomes -log(Abs(expr)); for other constant numerators, use -log(Abs(C*expr))",
+      "standalone_additive_constants": "an additive offset may be absorbed into a first canonical log as A*log(Abs(C*f)); logs whose argument already has a constant multiplier are left as-is",
+      "parameter_products": "multiple direct fitted-parameter factors in one product are merged into one free canonical constant",
+      "complexity": "mean_complexity is recomputed by counting every node in the canonicalized expression tree (same node_count rule as formula_discovery_pipeline); mean_source_complexity retains the source Pareto complexity for reference",
+      "repeat_definition": "same canonical structure appears in at least two distinct seeds",
+      "comparison_metrics": "For each canonical structure, select the validation-R2-best occurrence within each seed, then average each metric across those selected seed rows with equal seed weight."
+    },
+    "plots": {
+      "test": {
+        "png": "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/cross_seed_formula_summary/main/repeated_structures_test_bubble_scatter.png",
+        "pdf": "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/cross_seed_formula_summary/main/repeated_structures_test_bubble_scatter.pdf",
+        "metric_field": "mean_test_r2",
+        "metric_label": "Mean test $R^2$",
+        "bubble_area_rule": "area = 72 points^2 * distinct seed frequency; shared across models",
+        "model_styles": {
+          "main_model": {
+            "label": "Main model",
+            "color": "#2878B5",
+            "marker": "o"
+          },
+          "pysr_baseline": {
+            "label": "PySR",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "pysr_shared_structure": {
+            "label": "PySR shared structure",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "pysr_independent_segment_1": {
+            "label": "PySR segment 1",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "pysr_independent_segment_2": {
+            "label": "PySR segment 2",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "realdata_mat_shared_structure": {
+            "label": "realdata_mat shared structure",
+            "color": "#2878B5",
+            "marker": "o"
+          },
+          "realdata_mat_independent_segment_1": {
+            "label": "realdata_mat segment 1",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "realdata_mat_independent_segment_2": {
+            "label": "realdata_mat segment 2",
+            "color": "#6A4C93",
+            "marker": "s"
+          }
+        }
+      },
+      "validation": {
+        "png": "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/cross_seed_formula_summary/main/repeated_structures_validation_bubble_scatter.png",
+        "pdf": "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007/cross_seed_formula_summary/main/repeated_structures_validation_bubble_scatter.pdf",
+        "metric_field": "mean_validation_r2",
+        "metric_label": "Mean validation $R^2$",
+        "bubble_area_rule": "area = 72 points^2 * distinct seed frequency; shared across models",
+        "model_styles": {
+          "main_model": {
+            "label": "Main model",
+            "color": "#2878B5",
+            "marker": "o"
+          },
+          "pysr_baseline": {
+            "label": "PySR",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "pysr_shared_structure": {
+            "label": "PySR shared structure",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "pysr_independent_segment_1": {
+            "label": "PySR segment 1",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "pysr_independent_segment_2": {
+            "label": "PySR segment 2",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "realdata_mat_shared_structure": {
+            "label": "realdata_mat shared structure",
+            "color": "#2878B5",
+            "marker": "o"
+          },
+          "realdata_mat_independent_segment_1": {
+            "label": "realdata_mat segment 1",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "realdata_mat_independent_segment_2": {
+            "label": "realdata_mat segment 2",
+            "color": "#6A4C93",
+            "marker": "s"
+          }
+        }
+      }
+    }
+  },
+  "summary_json": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/a2g_takeoff_landing/main/experiment_007/summary/mode5_experiment_summary.json",
+  "auxiliary_output_directory": "/home/lwj/ProSEE/outputs/experiments/a2g_takeoff_landing/main/experiment_007"
+}

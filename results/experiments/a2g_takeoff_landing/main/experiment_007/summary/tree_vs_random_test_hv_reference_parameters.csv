@@ -1,0 +1,4 @@
+﻿evaluation,objective,direction,empirical_lower_bound,empirical_upper_bound,raw_reference,normalized_reference,zero_span_dimension_excluded,normalization_scope
+test,test_mean_r2,maximize,0.101968173439696,0.7675187653818494,0.101968173439696,0.0,False,mode4_experiment_all_iterations_all_seeds_tree_and_random_methods
+test,test_r2_std,minimize,0.00667089101720858,0.7942245616061798,0.7942245616061798,0.0,False,mode4_experiment_all_iterations_all_seeds_tree_and_random_methods
+test,complexity,minimize,12.0,34.0,34.0,0.0,False,mode4_experiment_all_iterations_all_seeds_tree_and_random_methods

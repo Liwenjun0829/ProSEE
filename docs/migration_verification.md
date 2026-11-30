@@ -49,8 +49,7 @@ suite. No new failure was introduced by migration.
 - A2G takeoff, cruise, and landing datasets are byte-identical to their
   historical files.
 - Square1 experiment 058 reproduces all archived seeded split hashes exactly.
-- Experiment 059 uses byte-preserved legacy Block1 exports because current
-  processed class membership differs.
+- Experiment 059 uses ProSEE's processed Block1 class-1 exports.
 - Experiment 060 uses the byte-preserved MAT file.
 
 ## Interface checks
@@ -59,5 +58,6 @@ suite. No new failure was introduced by migration.
 - The command-line pipeline exposes the historical arguments.
 - Both precomputation commands and the lightweight archived-experiment verifier load from
   their ProSEE locations.
-- Canonical configuration resolves to existing ProSEE data and writes to
-  `outputs/formula_discovery`.
+- Canonical configuration resolves to existing ProSEE data and writes core
+  results to `results/formula_discovery`, with supplementary files mirrored
+  under `outputs/formula_discovery`.

@@ -1,0 +1,2 @@
+﻿comparison,sample_count,test_r2_mean_or_difference,test_r2_std,ci95_lower,ci95_upper
+main_model,10,0.7334166671667688,0.016089823047589883,0.721906701133545,0.7449266331999925

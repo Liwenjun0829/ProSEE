@@ -955,11 +955,11 @@ def main(experiment_dir=None, model='main'):
     if data_mode == 'realdata_mat':
         main_sources = {
             'realdata_mat_shared_structure': Path(
-                'shared_structure_fitting/test/test_pareto_front.csv'),
+                'shared_structure_fitting/test_pareto_front.csv'),
             'realdata_mat_independent_segment_1': Path(
-                'independent_segment_fitting/segment_1/test/test_pareto_front.csv'),
+                'independent_segment_fitting/segment_1/test_pareto_front.csv'),
             'realdata_mat_independent_segment_2': Path(
-                'independent_segment_fitting/segment_2/test/test_pareto_front.csv'),
+                'independent_segment_fitting/segment_2/test_pareto_front.csv'),
         }
         pysr_sources = {
             'pysr_shared_structure': [
@@ -977,7 +977,7 @@ def main(experiment_dir=None, model='main'):
         }
     else:
         main_sources = {
-            'main_model': Path('test/test_pareto_front.csv'),
+            'main_model': Path('test_pareto_front.csv'),
         }
         pysr_sources = {
             'pysr_baseline': [
