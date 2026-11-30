@@ -1,4 +1,4 @@
-# ProSEE
+# ProSEE: Propagation-prior-guided Surrogate-assisted Exploration of Equations for Path Loss Modeling
 
 ProSEE contains data preparation and symbolic formula-discovery workflows for
 propagation-model studies. The repository separates data, configuration,
