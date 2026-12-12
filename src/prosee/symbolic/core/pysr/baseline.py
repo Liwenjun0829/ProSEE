@@ -1,6 +1,10 @@
 """PySR baseline implementation, isolated from the main formula pipeline."""
 from __future__ import annotations
 
+import importlib
+import sys
+from pathlib import Path
+
 # The baseline shares numerical helpers and constants with the main pipeline.
 # It is imported lazily by the pipeline, after that module has initialized.
 from .. import formula_discovery_pipeline as _pipeline
@@ -8,6 +12,46 @@ from .. import formula_discovery_pipeline as _pipeline
 for _name, _value in vars(_pipeline).items():
     if not _name.startswith("__"):
         globals().setdefault(_name, _value)
+
+
+def _import_external_pysr():
+    """Import the installed PySR distribution without ProSEE's flat-module shadow.
+
+    The historical formula engine adds ``symbolic/core`` to ``sys.path`` so
+    its modules can keep their flat imports. That directory also contains an
+    internal package named ``pysr``; temporarily excluding it ensures imports
+    here resolve to the third-party PySR distribution. The loaded external
+    package remains in ``sys.modules`` for PySR's later submodule imports.
+    """
+    core_directory = Path(__file__).resolve().parent.parent
+    internal_package = core_directory / "pysr"
+    existing = sys.modules.get("pysr")
+    origin = getattr(existing, "__file__", None)
+    if origin:
+        try:
+            Path(origin).resolve().relative_to(internal_package)
+        except ValueError:
+            pass
+        else:
+            for module_name in list(sys.modules):
+                if module_name == "pysr" or module_name.startswith("pysr."):
+                    del sys.modules[module_name]
+
+    original_path = sys.path[:]
+    filtered_path = []
+    for entry in original_path:
+        try:
+            is_core_directory = Path(entry or ".").resolve() == core_directory
+        except (OSError, RuntimeError):
+            is_core_directory = False
+        if not is_core_directory:
+            filtered_path.append(entry)
+    sys.path[:] = filtered_path
+    try:
+        return importlib.import_module("pysr")
+    finally:
+        sys.path[:] = original_path
+
 
 # Extracted from formula_discovery_pipeline.py (_apply_pysr_reproducibility_mode)
 def _apply_pysr_reproducibility_mode(config: dict) -> dict:
@@ -735,7 +779,8 @@ def _pysr_fit_payload(
     """
     from importlib.metadata import PackageNotFoundError, version
 
-    from pysr import PySRRegressor
+    pysr_module = _import_external_pysr()
+    PySRRegressor = pysr_module.PySRRegressor
 
     model_kwargs = dict(kwargs)
     progress_log_path = model_kwargs.pop("_progress_log_path", None)
@@ -753,9 +798,7 @@ def _pysr_fit_payload(
     # this mapping in the child rather than falling back to unsafe ``fork``.
     model_kwargs["extra_sympy_mappings"] = _pysr_extra_sympy_mappings()
     if template_spec_config is not None:
-        from pysr import TemplateExpressionSpec
-
-        model_kwargs["expression_spec"] = TemplateExpressionSpec(
+        model_kwargs["expression_spec"] = pysr_module.TemplateExpressionSpec(
             expressions=list(template_spec_config["expressions"]),
             variable_names=list(template_spec_config["variable_names"]),
             parameters=dict(template_spec_config["parameters"]),
@@ -1615,10 +1658,21 @@ def run_pysr_baseline(
     if not bool(baseline_cfg.get("enabled", True)):
         return save_status({"enabled": False, "reason": "disabled"})
     try:
-        from pysr import PySRRegressor
-    except ImportError:
-        return save_status({"enabled": False, "available": False,
-                            "reason": "pysr_not_installed"})
+        _import_external_pysr()
+    except ModuleNotFoundError as exc:
+        if exc.name == "pysr":
+            return save_status({"enabled": False, "available": False,
+                                "reason": "pysr_not_installed"})
+        return save_status({
+            "enabled": False, "available": False,
+            "reason": "pysr_import_failed", "import_error": str(exc),
+        })
+    except Exception as exc:
+        return save_status({
+            "enabled": False, "available": False,
+            "reason": "pysr_import_failed",
+            "import_error": f"{type(exc).__name__}: {exc}",
+        })
 
     if len(dataset_groups) > 1:
         if not bool((baseline_cfg.get("shared_template", {}) or {}).get(
