@@ -1,0 +1,16 @@
+# Core formula-discovery pipeline and data-preparation scripts
+numpy==1.26.4
+scipy==1.13.1
+sympy==1.14.0
+pandas==2.3.3
+matplotlib==3.9.4
+tqdm==4.67.3
+
+# Ranking and Block1 classwise preprocessing
+joblib==1.5.2
+scikit-learn==1.6.1
+xgboost==2.1.4
+
+# Optional structure-screening and PySR workflows in this repository
+torch==2.8.0
+pysr==2.2.0
