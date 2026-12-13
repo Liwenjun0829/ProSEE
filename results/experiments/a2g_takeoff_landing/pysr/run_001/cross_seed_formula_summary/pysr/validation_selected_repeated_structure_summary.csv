@@ -1,0 +1,2 @@
+﻿comparison,sample_count,test_r2_mean_or_difference,test_r2_std,ci95_lower,ci95_upper
+pysr_baseline,10,0.5584651216681382,0.14371137363600311,0.45566019806855274,0.6612700452677237
