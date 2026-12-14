@@ -1,0 +1,39 @@
+{
+  "evaluation": "validation",
+  "objective_order": [
+    "validation_mean_r2",
+    "validation_r2_std",
+    "complexity"
+  ],
+  "directions": {
+    "validation_mean_r2": "maximize",
+    "validation_r2_std": "minimize",
+    "complexity": "minimize"
+  },
+  "empirical_bounds": {
+    "validation_mean_r2": {
+      "min": 0.9080316379002252,
+      "max": 0.9757159264550888
+    },
+    "validation_r2_std": {
+      "min": 0.004412594545155493,
+      "max": 0.011981658102469935
+    },
+    "complexity": {
+      "min": 11.0,
+      "max": 35.0
+    }
+  },
+  "raw_reference": {
+    "validation_mean_r2": 0.9080316379002252,
+    "validation_r2_std": 0.011981658102469935,
+    "complexity": 35.0
+  },
+  "normalized_reference": {
+    "validation_mean_r2": 0.0,
+    "validation_r2_std": 0.0,
+    "complexity": 0.0
+  },
+  "zero_span_objectives": [],
+  "normalization_scope": "mode4_experiment_all_iterations_all_seeds_tree_and_random_methods"
+}

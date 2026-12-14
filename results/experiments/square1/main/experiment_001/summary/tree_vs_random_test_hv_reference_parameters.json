@@ -1,0 +1,39 @@
+{
+  "evaluation": "test",
+  "objective_order": [
+    "test_mean_r2",
+    "test_r2_std",
+    "complexity"
+  ],
+  "directions": {
+    "test_mean_r2": "maximize",
+    "test_r2_std": "minimize",
+    "complexity": "minimize"
+  },
+  "empirical_bounds": {
+    "test_mean_r2": {
+      "min": 0.9107674496503734,
+      "max": 0.9766856346801496
+    },
+    "test_r2_std": {
+      "min": 0.0038152897126692534,
+      "max": 0.011771899020547138
+    },
+    "complexity": {
+      "min": 11.0,
+      "max": 35.0
+    }
+  },
+  "raw_reference": {
+    "test_mean_r2": 0.9107674496503734,
+    "test_r2_std": 0.011771899020547138,
+    "complexity": 35.0
+  },
+  "normalized_reference": {
+    "test_mean_r2": 0.0,
+    "test_r2_std": 0.0,
+    "complexity": 0.0
+  },
+  "zero_span_objectives": [],
+  "normalization_scope": "mode4_experiment_all_iterations_all_seeds_tree_and_random_methods"
+}

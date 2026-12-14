@@ -1,0 +1,11 @@
+﻿best_mean_r2,best_validation_mean_r2,final_hypervolume,iterations,minimum_complexity,output_directory,pareto_front_size,pysr_best_test_mean_r2,pysr_best_validation_mean_r2,run_completed,seed
+0.9761746141580053,0.9752219941109885,0.31653648134406476,40,11.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_001,28,,,True,1518
+0.9762369044361732,0.9753265743823999,0.21057541886259337,40,11.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_002,10,,,True,1519
+0.9758019942979975,0.9748548742942691,0.20022871445893886,40,11.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_003,37,,,True,1520
+0.9766208009094419,0.9757159264550888,0.5833240037060228,40,11.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_004,18,,,True,1521
+0.9745138008949775,0.9733091845114764,0.2869479088415412,40,11.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_005,21,,,True,1522
+0.9761832327409771,0.9753193472007777,0.22806647173539457,40,11.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_006,11,,,True,1523
+0.9763631687500066,0.9755021368851926,0.22262439263194522,40,11.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_007,12,,,True,1524
+0.9758057038126954,0.9748561056656374,0.3608777708374509,40,11.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_008,15,,,True,1525
+0.9763686779573758,0.9755023091452178,0.49217342577302003,40,11.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_009,25,,,True,1526
+0.9762569601203501,0.9752758441509352,0.4086109276180333,40,11.0,/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_010,18,,,True,1527

@@ -1,0 +1,537 @@
+{
+  "experiment": "mode5_10seed_experiment",
+  "seed_count": 10,
+  "seeds": [
+    1518,
+    1519,
+    1520,
+    1521,
+    1522,
+    1523,
+    1524,
+    1525,
+    1526,
+    1527
+  ],
+  "experiment_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001",
+  "seed_directories": [
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_001",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_002",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_003",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_004",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_005",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_006",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_007",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_008",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_009",
+    "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_010"
+  ],
+  "seed_summary_csv": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/summary/mode5_seed_summary.csv",
+  "pareto_fronts_csv": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/summary/mode5_pareto_fronts.csv",
+  "per_seed": [
+    {
+      "seed": 1518,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_001",
+      "pareto_front_size": 28,
+      "best_mean_r2": 0.9761746141580053,
+      "minimum_complexity": 11.0,
+      "final_hypervolume": "0.31653648134406476",
+      "best_validation_mean_r2": 0.9752219941109885,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1519,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_002",
+      "pareto_front_size": 10,
+      "best_mean_r2": 0.9762369044361732,
+      "minimum_complexity": 11.0,
+      "final_hypervolume": "0.21057541886259337",
+      "best_validation_mean_r2": 0.9753265743823999,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1520,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_003",
+      "pareto_front_size": 37,
+      "best_mean_r2": 0.9758019942979975,
+      "minimum_complexity": 11.0,
+      "final_hypervolume": "0.20022871445893886",
+      "best_validation_mean_r2": 0.9748548742942691,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1521,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_004",
+      "pareto_front_size": 18,
+      "best_mean_r2": 0.9766208009094419,
+      "minimum_complexity": 11.0,
+      "final_hypervolume": "0.5833240037060228",
+      "best_validation_mean_r2": 0.9757159264550888,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1522,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_005",
+      "pareto_front_size": 21,
+      "best_mean_r2": 0.9745138008949775,
+      "minimum_complexity": 11.0,
+      "final_hypervolume": "0.2869479088415412",
+      "best_validation_mean_r2": 0.9733091845114764,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1523,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_006",
+      "pareto_front_size": 11,
+      "best_mean_r2": 0.9761832327409771,
+      "minimum_complexity": 11.0,
+      "final_hypervolume": "0.22806647173539457",
+      "best_validation_mean_r2": 0.9753193472007777,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1524,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_007",
+      "pareto_front_size": 12,
+      "best_mean_r2": 0.9763631687500066,
+      "minimum_complexity": 11.0,
+      "final_hypervolume": "0.22262439263194522",
+      "best_validation_mean_r2": 0.9755021368851926,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1525,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_008",
+      "pareto_front_size": 15,
+      "best_mean_r2": 0.9758057038126954,
+      "minimum_complexity": 11.0,
+      "final_hypervolume": "0.3608777708374509",
+      "best_validation_mean_r2": 0.9748561056656374,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1526,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_009",
+      "pareto_front_size": 25,
+      "best_mean_r2": 0.9763686779573758,
+      "minimum_complexity": 11.0,
+      "final_hypervolume": "0.49217342577302003",
+      "best_validation_mean_r2": 0.9755023091452178,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    },
+    {
+      "seed": 1527,
+      "output_directory": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/seed_010",
+      "pareto_front_size": 18,
+      "best_mean_r2": 0.9762569601203501,
+      "minimum_complexity": 11.0,
+      "final_hypervolume": "0.4086109276180333",
+      "best_validation_mean_r2": 0.9752758441509352,
+      "pysr_best_validation_mean_r2": null,
+      "pysr_best_test_mean_r2": null,
+      "iterations": 40,
+      "run_completed": true
+    }
+  ],
+  "aggregate": {
+    "best_mean_r2": {
+      "count": 10,
+      "mean": 0.9760325858078002,
+      "std": 0.0005882697794537664,
+      "min": 0.9745138008949775,
+      "max": 0.9766208009094419,
+      "ci95_half_width": 0.0003646133868168897
+    },
+    "best_validation_mean_r2": {
+      "count": 10,
+      "mean": 0.9750884296801985,
+      "std": 0.000680966424649274,
+      "min": 0.9733091845114764,
+      "max": 0.9757159264550888,
+      "ci95_half_width": 0.0004220673627506541
+    },
+    "pysr_best_validation_mean_r2": {
+      "count": 0,
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null,
+      "ci95_half_width": null
+    },
+    "pysr_best_test_mean_r2": {
+      "count": 0,
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null,
+      "ci95_half_width": null
+    },
+    "minimum_complexity": {
+      "count": 10,
+      "mean": 11.0,
+      "std": 0.0,
+      "min": 11.0,
+      "max": 11.0,
+      "ci95_half_width": 0.0
+    },
+    "final_hypervolume": {
+      "count": 10,
+      "mean": 0.3309965515809005,
+      "std": 0.13023653082995634,
+      "min": 0.20022871445893886,
+      "max": 0.5833240037060228,
+      "ci95_half_width": 0.08072143810835465
+    },
+    "pareto_front_size": {
+      "count": 10,
+      "mean": 19.5,
+      "std": 8.527732536977355,
+      "min": 10.0,
+      "max": 37.0,
+      "ci95_half_width": 5.285543386340604
+    },
+    "iterations": {
+      "count": 10,
+      "mean": 40.0,
+      "std": 0.0,
+      "min": 40.0,
+      "max": 40.0,
+      "ci95_half_width": 0.0
+    }
+  },
+  "tree_random_hypervolume": {
+    "enabled": true,
+    "pysr_visual_comparison_enabled": false,
+    "pysr_visualization_type": null,
+    "evaluation_label": "validation",
+    "source_seed_count": 20,
+    "source_comparison_files": [
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_001/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_001/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_002/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_002/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_003/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_003/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_004/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_004/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_005/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_005/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_006/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_006/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_007/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_007/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_008/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_008/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_009/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_009/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_010/hypervolume/validation_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_010/mode2_random_permutation_ablation/hypervolume/validation_hypervolume_fronts_by_iteration.csv"
+    ],
+    "normalization_scope": "mode4_experiment_all_iterations_all_seeds_tree_and_random_methods",
+    "normalization_bounds": {
+      "validation_mean_r2": {
+        "min": 0.9080316379002252,
+        "max": 0.9757159264550888
+      },
+      "validation_r2_std": {
+        "min": 0.004412594545155493,
+        "max": 0.011981658102469935
+      },
+      "complexity": {
+        "min": 11.0,
+        "max": 35.0
+      }
+    },
+    "zero_span_objectives": [],
+    "hv_reference_parameters": {
+      "evaluation": "validation",
+      "objective_order": [
+        "validation_mean_r2",
+        "validation_r2_std",
+        "complexity"
+      ],
+      "directions": {
+        "validation_mean_r2": "maximize",
+        "validation_r2_std": "minimize",
+        "complexity": "minimize"
+      },
+      "empirical_bounds": {
+        "validation_mean_r2": {
+          "min": 0.9080316379002252,
+          "max": 0.9757159264550888
+        },
+        "validation_r2_std": {
+          "min": 0.004412594545155493,
+          "max": 0.011981658102469935
+        },
+        "complexity": {
+          "min": 11.0,
+          "max": 35.0
+        }
+      },
+      "raw_reference": {
+        "validation_mean_r2": 0.9080316379002252,
+        "validation_r2_std": 0.011981658102469935,
+        "complexity": 35.0
+      },
+      "normalized_reference": {
+        "validation_mean_r2": 0.0,
+        "validation_r2_std": 0.0,
+        "complexity": 0.0
+      },
+      "zero_span_objectives": [],
+      "normalization_scope": "mode4_experiment_all_iterations_all_seeds_tree_and_random_methods",
+      "json_file": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/summary/tree_vs_random_validation_hv_reference_parameters.json",
+      "csv_file": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/summary/tree_vs_random_validation_hv_reference_parameters.csv"
+    },
+    "csv": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/summary/hypervolume/tree_vs_random_validation_hypervolume_by_iteration.csv",
+    "plot": "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/summary/hypervolume/tree_vs_random_validation_hypervolume_by_iteration.png"
+  },
+  "tree_random_test_hypervolume": {
+    "enabled": true,
+    "pysr_visual_comparison_enabled": false,
+    "pysr_visualization_type": null,
+    "evaluation_label": "test",
+    "source_seed_count": 20,
+    "source_comparison_files": [
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_001/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_001/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_002/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_002/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_003/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_003/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_004/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_004/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_005/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_005/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_006/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_006/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_007/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_007/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_008/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_008/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_009/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_009/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_010/hypervolume/test_hypervolume_fronts_by_iteration.csv",
+      "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/seed_010/mode2_random_permutation_ablation/hypervolume/test_hypervolume_fronts_by_iteration.csv"
+    ],
+    "normalization_scope": "mode4_experiment_all_iterations_all_seeds_tree_and_random_methods",
+    "normalization_bounds": {
+      "test_mean_r2": {
+        "min": 0.9107674496503734,
+        "max": 0.9766856346801496
+      },
+      "test_r2_std": {
+        "min": 0.0038152897126692534,
+        "max": 0.011771899020547138
+      },
+      "complexity": {
+        "min": 11.0,
+        "max": 35.0
+      }
+    },
+    "zero_span_objectives": [],
+    "hv_reference_parameters": {
+      "evaluation": "test",
+      "objective_order": [
+        "test_mean_r2",
+        "test_r2_std",
+        "complexity"
+      ],
+      "directions": {
+        "test_mean_r2": "maximize",
+        "test_r2_std": "minimize",
+        "complexity": "minimize"
+      },
+      "empirical_bounds": {
+        "test_mean_r2": {
+          "min": 0.9107674496503734,
+          "max": 0.9766856346801496
+        },
+        "test_r2_std": {
+          "min": 0.0038152897126692534,
+          "max": 0.011771899020547138
+        },
+        "complexity": {
+          "min": 11.0,
+          "max": 35.0
+        }
+      },
+      "raw_reference": {
+        "test_mean_r2": 0.9107674496503734,
+        "test_r2_std": 0.011771899020547138,
+        "complexity": 35.0
+      },
+      "normalized_reference": {
+        "test_mean_r2": 0.0,
+        "test_r2_std": 0.0,
+        "complexity": 0.0
+      },
+      "zero_span_objectives": [],
+      "normalization_scope": "mode4_experiment_all_iterations_all_seeds_tree_and_random_methods",
+      "json_file": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/summary/tree_vs_random_test_hv_reference_parameters.json",
+      "csv_file": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/summary/tree_vs_random_test_hv_reference_parameters.csv"
+    },
+    "csv": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/summary/hypervolume/tree_vs_random_test_hypervolume_by_iteration.csv",
+    "plot": "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/summary/hypervolume/tree_vs_random_test_hypervolume_by_iteration.png"
+  },
+  "canonicalized_results": {
+    "experiment_directory": "/home/lwj/ProSEE/results/experiments/square1/main/experiment_001",
+    "data_mode": "csv",
+    "outputs": {
+      "main_model": {
+        "source_relative_path": "test_pareto_front.csv",
+        "repeated_structure_count": 25,
+        "result_count": 195,
+        "missing_seed_files": [],
+        "csv": "/home/lwj/ProSEE/results/experiments/square1/main/experiment_001/cross_seed_formula_summary/main/main_model_repeated_structures.csv",
+        "all_results_csv": "/home/lwj/ProSEE/results/experiments/square1/main/experiment_001/cross_seed_formula_summary/main/main_model_all_results.csv"
+      }
+    },
+    "rule": {
+      "model_scope": "main",
+      "files": "only the requested Main-model or PySR result routes are read",
+      "operand_order": "sort Add/Mul children only; preserve Pow and function argument order",
+      "parameter_symbols": "aN, cN[_left|_right], pN, cconst_product_N[_left|_right], and cconst_output_N[_left|_right] alpha-renamed C1, C2, ... left-to-right; explicit product signs are absorbed into a free parameter",
+      "floating_literals": "main-model floating literals and every PySR numeric literal (including integers) are alpha-renamed C1, C2, ...; each PySR literal occurrence gets a distinct parameter before canonicalization",
+      "pysr_template_rows": "only the expression after f= is canonicalized; trailing fitted parameter vectors are treated as metadata",
+      "readable_expression_format": "SymPy-like infix expression using normalized parameter names",
+      "integer_literals": "preserved unless they are standalone additive constants absorbed into a variable log",
+      "log_quotients": "log(Abs(1/expr)) becomes -log(Abs(expr)); for other constant numerators, use -log(Abs(C*expr))",
+      "standalone_additive_constants": "an additive offset may be absorbed into a first canonical log as A*log(Abs(C*f)); logs whose argument already has a constant multiplier are left as-is",
+      "parameter_products": "multiple direct fitted-parameter factors in one product are merged into one free canonical constant",
+      "complexity": "mean_complexity is recomputed by counting every node in the canonicalized expression tree (same node_count rule as formula_discovery_pipeline); mean_source_complexity retains the source Pareto complexity for reference",
+      "repeat_definition": "same canonical structure appears in at least two distinct seeds",
+      "comparison_metrics": "For each canonical structure, select the validation-R2-best occurrence within each seed, then average each metric across those selected seed rows with equal seed weight."
+    },
+    "plots": {
+      "test": {
+        "png": "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/cross_seed_formula_summary/main/repeated_structures_test_bubble_scatter.png",
+        "pdf": "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/cross_seed_formula_summary/main/repeated_structures_test_bubble_scatter.pdf",
+        "metric_field": "mean_test_r2",
+        "metric_label": "Mean test $R^2$",
+        "bubble_area_rule": "area = 72 points^2 * distinct seed frequency; shared across models",
+        "model_styles": {
+          "main_model": {
+            "label": "Main model",
+            "color": "#2878B5",
+            "marker": "o"
+          },
+          "pysr_baseline": {
+            "label": "PySR",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "pysr_shared_structure": {
+            "label": "PySR shared structure",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "pysr_independent_segment_1": {
+            "label": "PySR segment 1",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "pysr_independent_segment_2": {
+            "label": "PySR segment 2",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "realdata_mat_shared_structure": {
+            "label": "realdata_mat shared structure",
+            "color": "#2878B5",
+            "marker": "o"
+          },
+          "realdata_mat_independent_segment_1": {
+            "label": "realdata_mat segment 1",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "realdata_mat_independent_segment_2": {
+            "label": "realdata_mat segment 2",
+            "color": "#6A4C93",
+            "marker": "s"
+          }
+        }
+      },
+      "validation": {
+        "png": "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/cross_seed_formula_summary/main/repeated_structures_validation_bubble_scatter.png",
+        "pdf": "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001/cross_seed_formula_summary/main/repeated_structures_validation_bubble_scatter.pdf",
+        "metric_field": "mean_validation_r2",
+        "metric_label": "Mean validation $R^2$",
+        "bubble_area_rule": "area = 72 points^2 * distinct seed frequency; shared across models",
+        "model_styles": {
+          "main_model": {
+            "label": "Main model",
+            "color": "#2878B5",
+            "marker": "o"
+          },
+          "pysr_baseline": {
+            "label": "PySR",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "pysr_shared_structure": {
+            "label": "PySR shared structure",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "pysr_independent_segment_1": {
+            "label": "PySR segment 1",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "pysr_independent_segment_2": {
+            "label": "PySR segment 2",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "realdata_mat_shared_structure": {
+            "label": "realdata_mat shared structure",
+            "color": "#2878B5",
+            "marker": "o"
+          },
+          "realdata_mat_independent_segment_1": {
+            "label": "realdata_mat segment 1",
+            "color": "#E07A28",
+            "marker": "^"
+          },
+          "realdata_mat_independent_segment_2": {
+            "label": "realdata_mat segment 2",
+            "color": "#6A4C93",
+            "marker": "s"
+          }
+        }
+      }
+    }
+  },
+  "summary_json": "/home/lwj/ProSEE/src/prosee/symbolic/core/../../../../results/experiments/square1/main/experiment_001/summary/mode5_experiment_summary.json",
+  "auxiliary_output_directory": "/home/lwj/ProSEE/outputs/experiments/square1/main/experiment_001"
+}
